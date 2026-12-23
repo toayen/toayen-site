@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0F0F0F">
+<title>Toayen · Connect Mission Control</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0F0F0F; color: #F0F0F0;
+         font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+  main { width: min(420px, 100% - 40px); padding: 32px 0; }
+  h1 { font-weight: 300; font-size: 26px; letter-spacing: 1px; margin: 0 0 16px; }
+  p { color: #B5B5B5; margin: 0 0 16px; }
+  .who { color: #F0F0F0; }
+  input { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px; border: 1px solid #2A2A2A;
+          background: #1A1A1A; color: #F0F0F0; font: inherit; margin: 0 0 16px; }
+  .row { display: flex; gap: 10px; }
+  button { flex: 1; padding: 13px; border-radius: 12px; border: 1px solid #2A2A2A; font: inherit; cursor: pointer; }
+  .yes { background: #F0F0F0; color: #0F0F0F; border-color: #F0F0F0; }
+  .no { background: transparent; color: #F0F0F0; }
+  button:disabled { opacity: 0.5; }
+  .note { font-size: 13px; color: #8E8E8E; margin-top: 20px; }
+  .err { color: #E09099; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Connect Mission Control</h1>
+  <p id="lead">Checking the request.</p>
+  <div id="ask" hidden>
+    <p>Approving lets <span class="who" id="who">Claude</span> read Mission Control's figures for both apps through a read-only connector. It cannot change anything. You can disconnect it at any time in Claude's connector settings.</p>
+    <p id="saved" hidden>This phone already holds your Mission Control key, so approving needs nothing more.</p>
+    <input id="key" type="password" autocomplete="off" placeholder="Mission Control key" hidden>
+    <div class="row">
+      <button class="no" id="deny">Don't allow</button>
+      <button class="yes" id="allow">Approve</button>
+    </div>
+  </div>
+  <p class="err" id="err" hidden></p>
+  <p class="note">The key is sent only to Toayen's own server to check it, never to Claude, and it is never put in an address.</p>
+</main>
+<script>
+  const FN = "https://dnktcnfbkciiaengimhb.supabase.co/functions/v1/mission-control-mcp";
+  const LS = "toayen_dashboard_key";
+  const $ = (id) => document.getElementById(id);
+  const req = new URLSearchParams(location.hash.slice(1)).get("req") || "";
+  history.replaceState(null, "", location.pathname);
+  const saved = localStorage.getItem(LS) || "";
+  const fail = (t) => { $("err").textContent = t; $("err").hidden = false; };
+  const post = (path, body) => fetch(FN + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+
+  async function start() {
+    if (!req) { $("lead").textContent = "This page opens from Claude when you add the Mission Control connector."; return; }
+    const r = await post("/request", { req }).catch(() => null);
+    if (!r || !r.ok) { $("lead").textContent = "This request has expired. Start again from Claude."; return; }
+    const info = await r.json();
+    $("who").textContent = info.client + " (" + info.returns_to + ")";
+    $("lead").textContent = "Claude is asking to read Mission Control.";
+    $("ask").hidden = false;
+    if (saved) $("saved").hidden = false; else $("key").hidden = false;
+  }
+
+  async function decide(decision) {
+    $("allow").disabled = $("deny").disabled = true;
+    $("err").hidden = true;
+    const key = saved || $("key").value.trim();
+    const r = await post("/approve", decision === "deny" ? { req, decision } : { req, key }).catch(() => null);
+    const body = r ? await r.json().catch(() => ({})) : {};
+    if (r && r.ok && body.redirect) { location.replace(body.redirect); return; }
+    $("allow").disabled = $("deny").disabled = false;
+    if (body.error === "wrong_key") {
+      if (saved) { $("saved").hidden = true; $("key").hidden = false; }
+      fail(body.tries_left > 0 ? "That key is not right. " + body.tries_left + " tries left." : "Too many wrong keys. Start again from Claude.");
+    } else if (body.error === "expired") fail("This request has expired. Start again from Claude.");
+    else fail("Mission Control could not be reached. Try again.");
+  }
+  $("allow").onclick = () => decide("allow");
+  $("deny").onclick = () => decide("deny");
+  start();
+</script>
+</body>
+</html>
