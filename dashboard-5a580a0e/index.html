@@ -1,280 +1,269 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0F0F0F">
+<meta name="apple-mobile-web-app-title" content="Mission Control">
+<meta name="theme-color" content="#0D1210">
+<meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
-<title>Toayen · Mission Control</title>
+<title>Toayen Mission Control</title>
 <link rel="apple-touch-icon" href="https://dnktcnfbkciiaengimhb.supabase.co/functions/v1/dashboard/icon.png">
 <link rel="icon" href="https://dnktcnfbkciiaengimhb.supabase.co/functions/v1/dashboard/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&family=Outfit:wght@300&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0F0F0F; --card: #1A1A1A; --border: #2A2A2A; --line: #232323;
-    --text: #F0F0F0; --muted: #8E8E8E; --faint: #444444;
-    --good: #8FB896; --warn: #D4AF8A; --bad: #E09099; --info: #99ABB9;
-    --ft: "Outfit", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-    --fb: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    color-scheme: light dark;
+    --bg: #FFFFFF; --ink: #141A17; --sec: #59645E; --rule: #E2E7E3; --grid: #E9EDEA; --track: #EDF1EE; --dot: #D3DAD5;
+    --gift: #D14E78; --shot: #6F9F14; --neutral: #3A4640; --good: #1E7A3C; --bad: #C2352F; --warn: #A86400;
+    --font: "Mona Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131816; --ink: #EFF3F0; --sec: #9CA8A1; --rule: #29312D; --grid: #232A27; --track: #222925; --dot: #35403A;
+      --gift: #D9527F; --shot: #86AD2B; --neutral: #B9C4BE; --good: #6CC387; --bad: #F07C74; --warn: #E3A64A;
+    }
+  }
+  /* The cover is dark in both themes, so it carries its own set. */
+  .cover, nav {
+    --bg: #0D1210; --ink: #F3F6F4; --sec: #A3AFA8; --rule: #2A332E; --grid: #1F2723; --track: #1F2723; --dot: #35403A;
+    --gift: #D9527F; --shot: #86AD2B; --neutral: #B9C4BE; --good: #7ACB92; --bad: #F48A82; --warn: #E9B15A;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg); color: var(--text);
-    font: 400 14.5px/1.5 var(--fb);
-    padding: calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 86px);
-  }
-  body::before {
-    content: ""; position: fixed; top: -160px; left: 50%; transform: translateX(-50%);
-    width: 380px; height: 380px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,.045), transparent 62%);
-    pointer-events: none; z-index: 0;
-  }
-  .wrap { max-width: 520px; margin: 0 auto; position: relative; z-index: 1; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--bg); color: var(--ink); font: 400 15px/1.45 var(--font); padding-bottom: calc(env(safe-area-inset-bottom) + 76px); }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
+  a { color: inherit; text-decoration: none; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+  .hidden { display: none !important; }
+  svg { display: block; overflow: visible; }
+  svg text { font-family: var(--font); fill: var(--sec); font-size: 11.5px; }
+  .fig { font-stretch: 112%; font-weight: 550; letter-spacing: -.01em; }
 
-  header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-  header img { width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--border); }
-  header .t { flex: 1; }
-  header h1 { font: 300 20px var(--ft); letter-spacing: 3px; }
-  header .sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; letter-spacing: .3px; }
-  #refresh {
-    background: var(--card); border: 1px solid var(--border); color: var(--muted);
-    border-radius: 12px; width: 40px; height: 40px; font-size: 17px; cursor: pointer;
-  }
-  #refresh.busy { animation: spin 1s linear infinite; color: var(--text); }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  /* ---- cover ---- */
+  .cover { background: var(--bg); color: var(--ink); position: relative; overflow: hidden; }
+  .in { max-width: 1180px; margin: 0 auto; padding: 0 20px; position: relative; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding-top: calc(env(safe-area-inset-top) + 16px); min-height: 60px; }
+  .word { font: 300 25px/1 "Outfit", var(--font); letter-spacing: 3px; }
+  .top .right { display: flex; align-items: center; gap: 14px; }
+  .asof { font-size: 13px; line-height: 1.3; color: var(--sec); text-align: right; } .appcover .asof { text-align: left; }
+  .asof b { display: block; color: var(--ink); font-weight: 550; }
+  .ref { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); }
+  .ref svg { width: 18px; height: 18px; }
+  .busy .ref svg { animation: turn 1s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
 
-  .view { display: none; }
-  .view.on { display: block; animation: fadein .2s ease-out; }
-  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  body:not(.booted) .card, body:not(.booted) .tiles, body:not(.booted) .banner {
-    animation: rise .35s ease-out both;
-  }
-  body:not(.booted) .card:nth-of-type(2) { animation-delay: .04s; }
-  body:not(.booted) .card:nth-of-type(3) { animation-delay: .08s; }
-  body:not(.booted) .card:nth-of-type(4) { animation-delay: .12s; }
-  body:not(.booted) .card:nth-of-type(5) { animation-delay: .16s; }
-  body:not(.booted) .card:nth-of-type(6) { animation-delay: .20s; }
+  .plate { position: absolute; left: 0; right: 0; top: 0; height: 300px; background-size: cover; background-position: center 42%; }
+  .plate::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,18,16,.5) 0, rgba(13,18,16,.05) 32%, rgba(13,18,16,.62) 70%, #0D1210 100%); }
+  .appcover .top { min-height: 60px; }
+  .appcover .asof, .appcover .asof b { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  .ident { display: flex; align-items: flex-end; gap: 14px; padding-top: 104px; }
+  .ident img { width: 62px; height: 62px; border-radius: 14px; border: 1px solid rgba(255,255,255,.22); flex: none; }
+  .ident h1 { font-size: 27px; line-height: 1.05; font-weight: 650; font-stretch: 112%; letter-spacing: -.01em; }
+  .facts { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 7px; font-size: 13px; color: #C9D2CD; }
+  .facts b { color: #fff; font-weight: 600; margin-left: 5px; }
+  .gplate { position: absolute; left: 0; right: 0; top: 0; height: 300px; overflow: hidden; background: linear-gradient(115deg, #471528 10%, #A83C60 70%, #C75A7C); }
+  .gplate img { position: absolute; width: 150px; border-radius: 20px; box-shadow: 0 10px 34px rgba(40,6,18,.5); }
+  .gplate img:nth-child(1) { right: 176px; top: 62px; } .gplate img:nth-child(2) { right: 12px; top: 30px; }
+  .gplate::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,18,16,0) 26%, rgba(13,18,16,.86) 58%, #0D1210 84%); }
 
-  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
-  .tile {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 14px 12px; min-width: 0;
-  }
-  .tile .v { font: 200 24px var(--ft); letter-spacing: .3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .tile .k { font: 600 10px var(--fb); color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+  .period { display: flex; gap: 22px; margin-top: 14px; border-bottom: 1px solid var(--rule); }
+  .period button { padding: 10px 0 11px; font-size: 14px; font-weight: 550; color: var(--sec); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .period button[aria-pressed=true] { color: var(--ink); border-color: var(--ink); }
+  .mets { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; margin: 14px -10px 0; }
+  .mets button { padding: 10px 6px 12px 10px; border-radius: 8px; min-width: 0; }
+  .mets button[aria-pressed=true] { background: #1B2320; }
+  .mets .l { display: block; font-size: 13px; color: var(--sec); font-weight: 500; }
+  .mets button[aria-pressed=true] .l { color: var(--ink); }
+  .mets .v { display: block; font-size: 27px; line-height: 1.2; margin-top: 2px; white-space: nowrap; }
+  .m4 .v { font-size: 21px; line-height: 1.3; }
+  .delta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 550; white-space: nowrap; }
+  .delta svg { width: 9px; height: 9px; }
+  .up { color: var(--good); } .down { color: var(--bad); } .flat { color: var(--sec); }
+  .read { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 18px; padding: 16px 0 10px; font-size: 13.5px; color: var(--sec); min-height: 47px; }
+  .read .when { color: var(--ink); font-weight: 600; }
+  .read .when button { vertical-align: -5px; margin-left: 5px; color: var(--sec); padding: 0 6px; } .read .when svg { width: 18px; height: 18px; }
+  .keys { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .keys b { color: var(--ink); font-weight: 600; margin-left: 4px; }
+  .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+  .mainchart { padding-bottom: 22px; touch-action: pan-y; cursor: crosshair; }
 
-  .banner {
-    display: flex; align-items: center; gap: 10px;
-    background: var(--card); border: 1px dashed var(--border); border-radius: 14px;
-    padding: 10px 14px; margin-bottom: 10px; font-size: 12.5px; color: var(--muted);
-  }
-  .banner .msg { flex: 1; }
-  .banner button {
-    background: none; border: 1px solid var(--border); color: var(--text); cursor: pointer;
-    border-radius: 20px; padding: 5px 13px; font: 600 11px var(--fb); letter-spacing: .3px;
-  }
-  .banner.showing { border-style: solid; border-color: rgba(212,175,138,.35); }
-  .banner.showing .msg { color: var(--warn); }
+  /* ---- body sections ---- */
+  .secs { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+  .sec { padding: 26px 0 28px; border-bottom: 1px solid var(--rule); break-inside: avoid; }
+  .sec:last-child { border-bottom: 0; }
+  .sec h2 { font-size: 19px; line-height: 1.25; font-weight: 650; font-stretch: 108%; letter-spacing: -.01em; }
+  .hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .hd button { flex: none; width: 32px; height: 32px; margin: -4px -7px 0 0; display: grid; place-items: center; color: var(--sec); }
+  .hd svg { width: 19px; height: 19px; }
+  .find { color: var(--sec); margin-top: 3px; max-width: 52ch; text-wrap: pretty; }
+  .ch { margin-top: 18px; }
+  .none { margin-top: 16px; padding: 16px 0 0; border-top: 1px dashed var(--dot); color: var(--sec); max-width: 52ch; }
 
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 16px; margin-bottom: 10px;
-  }
-  .h2row { display: flex; align-items: center; margin-bottom: 12px; }
-  .card h2 {
-    font: 600 10.5px var(--fb); color: var(--muted);
-    text-transform: uppercase; letter-spacing: 1.6px; flex: 1;
-  }
-  .i {
-    width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border);
-    background: none; color: var(--muted); font: 600 11px Georgia, serif; font-style: italic;
-    cursor: pointer; line-height: 1; flex: none;
-  }
-  .big { font: 200 30px var(--ft); font-variant-numeric: tabular-nums; }
-  .big small { font: 400 13px var(--fb); color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+  .hb { display: grid; gap: 14px; margin-top: 18px; }
+  .hb .r { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; align-items: baseline; }
+  .hb .n { font-weight: 600; }
+  .hb .n small { font-size: 13px; font-weight: 450; color: var(--sec); margin-left: 7px; }
+  .bar { grid-column: 1 / -1; height: 12px; display: flex; gap: 2px; }
+  .bar i { display: block; height: 100%; min-width: 2px; }
+  .bar i:last-child { border-radius: 0 4px 4px 0; }
+  .step { font-size: 13px; color: var(--sec); padding: 0; margin: -6px 0; display: flex; align-items: center; gap: 6px; }
+  .step svg { width: 10px; height: 10px; }
+  .step b { color: var(--ink); font-weight: 600; }
 
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 12px; }
-  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 12px; margin-top: 12px; }
-  .kv .v { font: 300 17px var(--ft); font-variant-numeric: tabular-nums; }
-  .kv .k { font: 600 10px var(--fb); color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-top: 2px; }
+  .courses { display: grid; gap: 16px; margin-top: 18px; }
+  .course .t { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .course .t b { font-weight: 600; }
+  .course .t em { font-style: normal; font-size: 13px; color: var(--sec); margin-left: 8px; }
+  .course .p { height: 46px; border-radius: 0 5px 5px 0; background-size: cover; background-position: left 55%; min-width: 6px; }
 
-  .row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-  .row .lbl { width: 96px; flex: none; font-size: 12.5px; color: var(--muted); }
-  .row .bar { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
-  .row .bar i { display: block; height: 100%; background: var(--faint); border-radius: 2px; }
-  .row .n { width: 34px; flex: none; text-align: right; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 18px; }
+  .duo button { display: flex; align-items: center; gap: 10px; font-weight: 600; min-height: 44px; }
+  .duo button:first-child { flex-direction: row-reverse; justify-content: flex-start; padding-right: 10px; }
+  .duo button:last-child { padding-left: 10px; }
+  .duo img { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--rule); }
+  .bf { margin-top: 14px; }
+  .bf .l { text-align: center; font-size: 13px; color: var(--sec); }
+  .bf .g { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 3px; }
+  .bf .h { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .bf .h:first-child { flex-direction: row-reverse; }
+  .bf .h i { display: block; height: 18px; min-width: 2px; }
+  .bf .h:first-child i { border-radius: 4px 0 0 4px; background: var(--gift); }
+  .bf .h:last-child i { border-radius: 0 4px 4px 0; background: var(--shot); }
 
-  .split { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin: 10px 0 6px; background: var(--line); gap: 1px; }
-  .split i { display: block; height: 100%; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 14px; margin-top: 18px; }
+  .stats .v { font-size: 23px; line-height: 1.2; }
+  .stats .k { font-size: 13px; color: var(--sec); line-height: 1.35; margin-top: 2px; }
+  .stats.two { grid-template-columns: 1fr 1fr; }
+  .meter { height: 12px; border-radius: 6px; background: var(--track); margin-top: 16px; overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 6px; }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .chip {
-    font: 600 11px var(--fb); padding: 4px 10px; border-radius: 20px;
-    background: var(--line); color: var(--muted); letter-spacing: .3px;
-  }
-  .chip.bad { color: var(--bad); background: rgba(224,144,153,.12); }
-  .chip.warn { color: var(--warn); background: rgba(212,175,138,.10); }
-  .chip.good { color: var(--good); background: rgba(143,184,150,.10); }
+  .stars { display: inline-flex; gap: 2px; vertical-align: -2px; }
+  .stars svg { width: 15px; height: 15px; }
+  .rate { display: flex; align-items: center; gap: 22px; margin-top: 16px; }
+  .rate .v { font-size: 46px; line-height: 1; }
+  .rev { padding: 14px 0 0; margin-top: 14px; border-top: 1px solid var(--rule); }
+  .rev p { margin-top: 3px; } .rev .by { font-size: 13px; color: var(--sec); margin-top: 4px; }
+  .rev strong { font-weight: 600; margin-left: 8px; }
 
-  .seg { display: flex; gap: 6px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; }
-  .seg::-webkit-scrollbar { display: none; }
-  .seg button {
-    flex: none; background: var(--line); border: 1px solid transparent; color: var(--muted);
-    border-radius: 20px; padding: 6px 13px; font: 600 11.5px var(--fb); cursor: pointer; letter-spacing: .3px;
-  }
-  .seg button.on { background: var(--text); color: var(--bg); }
+  .acts { margin-top: 12px; }
+  .acts > * { display: grid; width: 100%; grid-template-columns: 58px 1fr 16px; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid var(--rule); }
+  .acts > *:first-child { border-top: 0; }
+  .acts .v { font-size: 24px; line-height: 1.1; }
+  .acts .w b { display: block; font-weight: 600; } .acts .w span { font-size: 13px; color: var(--sec); }
+  .acts svg { width: 14px; height: 14px; color: var(--sec); }
 
-  .list { margin-top: 10px; }
-  .item { padding: 10px 0; border-top: 1px solid var(--line); font-size: 13.5px; display: flex; gap: 8px; align-items: baseline; }
-  .item:first-child { border-top: 0; }
-  .item .no { color: var(--muted); flex: none; font-variant-numeric: tabular-nums; font-size: 12px; }
-  .item .ti { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .item .tag { flex: none; font-size: 10.5px; color: var(--muted); }
-  a.item { color: var(--text); text-decoration: none; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; align-self: center; background: var(--faint); }
+  .filt { display: flex; flex-wrap: wrap; gap: 4px 17px; margin-top: 8px; border-bottom: 1px solid var(--rule); }
+  .filt button { padding: 10px 0; font-size: 14px; font-weight: 550; color: var(--sec); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .filt button[aria-pressed=true] { color: var(--ink); border-color: var(--ink); }
+  .iss { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); align-items: center; }
+  .iss img { width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--rule); }
+  .iss b { display: block; font-weight: 550; line-height: 1.35; }
+  .iss span { font-size: 13px; color: var(--sec); }
+  .iss .age { font-size: 14px; color: var(--ink); font-weight: 600; text-align: right; }
+  .more { margin-top: 14px; padding: 11px 0; font-weight: 600; width: 100%; text-align: center; border: 1px solid var(--rule); border-radius: 8px; }
 
-  .spark { width: 100%; height: 44px; display: block; margin-top: 10px; }
-  .spark .ln { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1s ease-out forwards; }
-  body.booted .spark .ln { animation: none; stroke-dashoffset: 0; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .acover { padding-bottom: 24px; }
+  .acover .huge { font-size: 76px; line-height: 1; margin-top: 18px; letter-spacing: -.03em; }
+  .acover .cap { color: var(--sec); font-size: 16px; margin-top: 4px; }
 
-  .note { font-size: 11.5px; color: var(--muted); margin-top: 12px; line-height: 1.55; }
-  .miss { font-size: 13px; color: var(--muted); }
-  .miss code { color: var(--text); font-size: 12px; }
-  .err { color: var(--bad); font-size: 13px; }
-  .muted { color: var(--muted); }
-  .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); } .infoc { color: var(--info); }
-  .stars { color: var(--warn); letter-spacing: 2px; }
-  .testblock {
-    margin-top: 12px; padding: 10px 12px; border: 1px dashed rgba(212,175,138,.35);
-    border-radius: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.6;
-  }
-  .testblock b { color: var(--warn); font-weight: 600; }
+  /* ---- navigation ---- */
+  nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--bg); border-top: 1px solid var(--rule); display: flex; padding: 7px 0 calc(env(safe-area-inset-bottom) + 7px); }
+  nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 550; color: var(--sec); padding: 3px 0; position: relative; }
+  nav button[aria-current=page] { color: var(--ink); }
+  nav .ic { width: 26px; height: 26px; display: grid; place-items: center; }
+  nav .ic img { width: 26px; height: 26px; border-radius: 6px; border: 1px solid #55615A; opacity: .72; }
+  nav button[aria-current=page] img { opacity: 1; border-color: #fff; }
+  nav svg { width: 24px; height: 24px; }
+  nav .cnt { position: absolute; top: 0; left: calc(50% + 8px); background: var(--ink); color: #0D1210; font-size: 11px; line-height: 16px; min-width: 18px; padding: 0 4px; border-radius: 8px; text-align: center; font-weight: 650; }
 
-  nav {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-    background: rgba(15,15,15,.85); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    border-top: 1px solid var(--line); display: flex;
-    padding: 8px 0 calc(env(safe-area-inset-bottom) + 8px);
-  }
-  nav button {
-    flex: 1; background: none; border: 0; color: var(--faint); cursor: pointer;
-    font: 500 10px var(--fb); letter-spacing: .4px;
-    display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 2px 0;
-  }
-  nav button.on { color: var(--text); }
-  nav svg { width: 22px; height: 22px; }
-
-  #dim {
-    position: fixed; inset: 0; background: rgba(0,0,0,.55); opacity: 0;
-    pointer-events: none; transition: opacity .25s; z-index: 40;
-  }
+  /* ---- sheet ---- */
+  #dim { position: fixed; inset: 0; background: rgba(6,10,8,.6); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 40; }
   #dim.on { opacity: 1; pointer-events: auto; }
-  #sheet {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 41;
-    background: var(--card); border: 1px solid var(--border); border-bottom: 0;
-    border-radius: 20px 20px 0 0; max-width: 560px; margin: 0 auto;
-    padding: 14px 22px calc(env(safe-area-inset-bottom) + 26px);
-    transform: translateY(105%); transition: transform .3s cubic-bezier(.32,.72,.3,1);
-    touch-action: none;
-  }
-  #sheet.on { transform: none; }
-  #sheet .grab { width: 36px; height: 4px; border-radius: 2px; background: var(--faint); margin: 0 auto 16px; }
-  #sheet .x {
-    position: absolute; top: 12px; right: 14px; width: 30px; height: 30px;
-    border-radius: 50%; border: 1px solid var(--border); background: var(--line);
-    color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer;
-  }
-  .i.sm { width: 16px; height: 16px; font-size: 9px; margin-left: 5px; vertical-align: 1px; }
-  #sheet h3 { font: 300 18px var(--ft); letter-spacing: .5px; margin-bottom: 10px; }
-  #sheet .b { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
-  #sheet .b b { color: var(--text); font-weight: 600; }
+  #sheet { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 620px; max-height: 82vh; overflow: auto; z-index: 41; background: var(--bg); color: var(--ink); border-radius: 14px 14px 0 0; padding: 20px 20px calc(env(safe-area-inset-bottom) + 24px); transform: translateY(105%); visibility: hidden; transition: transform .26s cubic-bezier(.3,.7,.3,1), visibility 0s .26s; }
+  #sheet.on { transform: none; visibility: visible; transition: transform .26s cubic-bezier(.3,.7,.3,1); }
+  #sheet .x { float: right; width: 40px; height: 40px; margin: -8px -10px 0 8px; display: grid; place-items: center; }
+  #sheet .x svg { width: 20px; height: 20px; }
+  #sheet h3 { font-size: 20px; font-weight: 650; font-stretch: 108%; }
+  #sheet p { margin-top: 8px; color: var(--sec); }
+  #sheet table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 14px; }
+  #sheet th { text-align: right; font-weight: 550; color: var(--sec); padding: 6px 0; border-bottom: 1px solid var(--rule); }
+  #sheet td { text-align: right; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+  #sheet th:first-child, #sheet td:first-child { text-align: left; }
 
-  #login { max-width: 320px; margin: 20vh auto 0; text-align: center; }
-  #login img {
-    width: 68px; height: 68px; border-radius: 15px; border: 1px solid var(--border);
-    margin-bottom: 20px; box-shadow: 0 0 44px rgba(255,255,255,.07);
+  #login { min-height: 100vh; display: grid; place-content: center; gap: 12px; padding: 24px; width: min(360px, 100%); margin: 0 auto; }
+  #login .word { margin-bottom: 14px; }
+  #login input { width: 100%; font: 400 16px var(--font); padding: 13px 14px; border: 1px solid var(--dot); border-radius: 8px; background: var(--bg); color: var(--ink); }
+  #login button { padding: 13px; border-radius: 8px; background: var(--ink); color: var(--bg); font-weight: 600; text-align: center; }
+  .err { color: var(--bad); min-height: 20px; }
+  #trouble { background: #5B1E1A; color: #fff; padding: 10px 20px; font-size: 14px; }
+  #trouble button { color: inherit; font-weight: 700; text-decoration: underline; padding: 10px 6px; }
+
+  @media (min-width: 900px) {
+    body { padding-bottom: 40px; padding-left: 104px; }
+    nav { top: 0; right: auto; width: 104px; flex-direction: column; justify-content: flex-start; gap: 14px; padding: 26px 0; border-top: 0; border-right: 1px solid var(--rule); }
+    nav button { flex: none; padding: 8px 0; }
+    .in, .secs { padding: 0 40px; }
+    .secs { columns: 2; column-gap: 64px; padding-top: 10px; }
+    .period { margin-top: 10px; }
+    .mets { grid-auto-columns: 190px; }
+    .mets .v, .m4 .v { font-size: 32px; line-height: 1.2; }
+    .ident { padding-top: 120px; } .ident img { width: 76px; height: 76px; border-radius: 17px; } .ident h1 { font-size: 36px; }
+    .plate, .gplate { height: 330px; }
+    .gplate img { width: 220px; border-radius: 28px; } .gplate img:nth-child(1) { right: 330px; } .gplate img:nth-child(2) { right: 90px; }
+    .acover .in { display: grid; } .acover .huge { font-size: 110px; }
   }
-  #login h1 { font: 300 20px var(--ft); letter-spacing: 3px; margin-bottom: 26px; }
-  #login input {
-    width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text);
-    border-radius: 10px; padding: 13px 14px; font-size: 16px; margin-bottom: 10px; outline: none;
+  @media (prefers-reduced-motion: no-preference) {
+    .grow { transform-box: fill-box; transform-origin: 50% 100%; animation: grow .5s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes grow { from { transform: scaleY(0); } }
   }
-  #login input:focus { border-color: var(--faint); }
-  #login button {
-    width: 100%; background: var(--text); color: var(--bg); border: 0; border-radius: 12px;
-    padding: 13px; font: 600 15px var(--fb); cursor: pointer;
-  }
-  #login .err { margin-top: 12px; min-height: 18px; }
-  .hidden { display: none; }
-  footer { text-align: center; font-size: 11px; color: var(--faint); margin-top: 22px; letter-spacing: 1px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-
 <div id="login" class="hidden">
-  <img src="https://dnktcnfbkciiaengimhb.supabase.co/functions/v1/dashboard/icon.png" alt="">
-  <h1>mission control</h1>
-  <input id="key" type="password" placeholder="Dashboard key" autocomplete="current-password">
-  <button id="unlock">Unlock</button>
-  <div class="err" id="loginerr"></div>
+  <div class="word">toayen</div>
+  <input id="key" type="password" placeholder="Dashboard key" aria-label="Dashboard key" autocomplete="current-password">
+  <button id="unlock">Open Mission Control</button>
+  <div class="err" id="loginerr" role="alert"></div>
 </div>
-
-<div id="app" class="wrap hidden">
-  <header>
-    <img src="https://dnktcnfbkciiaengimhb.supabase.co/functions/v1/dashboard/icon.png" alt="">
-    <div class="t">
-      <h1>toayen</h1>
-      <div class="sub" id="updated">loading…</div>
-    </div>
-    <button id="refresh" title="Refresh">&#8635;</button>
-  </header>
-  <div id="view-overview" class="view on"></div>
-  <div id="view-work" class="view"></div>
-  <div id="view-shotmaker" class="view"></div>
-  <footer>mission control</footer>
-</div>
-
-<nav id="tabs" class="hidden">
-  <button id="tab-overview" class="on">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
-    Overview
-  </button>
-  <button id="tab-work">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M4 6.5l1 1 2-2.5"/><path d="M4 12.5l1 1 2-2.5"/><path d="M4 18.5l1 1 2-2.5"/></svg>
-    Work
-  </button>
-  <button id="tab-shotmaker">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21V3.5"/><path d="M7 4l10 3.5L7 11"/><ellipse cx="12" cy="20.5" rx="8" ry="1.5"/></svg>
-    Shotmaker
-  </button>
-</nav>
-
+<div id="trouble" class="hidden" role="alert"></div>
+<main id="app" class="hidden"></main>
+<nav id="tabs" class="hidden" aria-label="Pages"></nav>
 <div id="dim"></div>
-<div id="sheet"><div class="grab"></div><button class="x" id="sheetclose" aria-label="Close">&#215;</button><h3 id="sheetTitle"></h3><div class="b" id="sheetBody"></div></div>
-
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <button class="x" id="sheetclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <h3 id="sheetTitle"></h3><div id="sheetBody"></div>
+</div>
 <script>
 (function () {
   "use strict";
   var BASE = "https://dnktcnfbkciiaengimhb.supabase.co/functions/v1/dashboard";
-  var REPO_URL = "https://github.com/toayen/toayen-ios/issues/";
-  var SM_REPO_URL = "https://github.com/toayen/Toayen-Shotmaker/issues/";
-  var SM_COURSES = {
-    parkland: "Larchmere", links: "Dunmarra Links", headland: "Cormorant Point", canyon: "Cinder Mesa",
-    alpine: "Glacier Falls", vineyard: "Oliveto Hills", heath: "Heathcote Ridge",
-  };
+  var IMG = "https://toayen.co.uk/";
   var LS = "toayen_dashboard_key";
-  var LS_TEST = "toayen_dashboard_show_test";
-  var lastLoad = 0;
-  var lastData = null;
-  var showTest = localStorage.getItem(LS_TEST) === "1";
-  var workFilter = "all";
+  var COURSES = {
+    parkland: ["Larchmere", "larchmere", "Free"], links: ["Dunmarra Links", "dunmarra-links", "Free"],
+    headland: ["Cormorant Point", "cormorant-point", "Club"], canyon: ["Cinder Mesa", "cinder-mesa", "Club"],
+    alpine: ["Glacier Falls", "glacier-falls", "Club"], vineyard: ["Oliveto Hills", "", "Club"], heath: ["Heathcote Ridge", "", "Club"]
+  };
+  // The Gift Planner's icon, drawn with a heavier T so it reads at tab size.
+  var TICON = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><rect width="60" height="60" fill="#171A19"/><circle cx="30" cy="30" r="21" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.6"/><path d="M19 22h22M30 22v20" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>');
+  var APPS = {
+    gift: { name: "Gift Planner", c: "var(--gift)", icon: TICON, repo: "https://github.com/toayen/toayen-ios/issues/" },
+    shotmaker: { name: "Shotmaker", c: "var(--shot)", icon: IMG + "shotmaker/img/icon-360.png", repo: "https://github.com/toayen/Toayen-Shotmaker/issues/" }
+  };
+  var KEYS = ["gift", "shotmaker"];
+  var DAYNAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  var FULLDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+  var D = null, page = "home", period = 30, lastLoad = 0;
+  var metric = { home: "proceeds", gift: "first", shotmaker: "first" };
+  var filt = "all", showAll = false;
+  var charts = [], sheets = {};
 
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) {
@@ -282,709 +271,718 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
     });
   };
-  var money = function (v) {
-    if (v == null) return "—";
-    var n = Number(v);
-    var s = n >= 100 ? Math.round(n).toLocaleString() : n.toFixed(2);
-    return "$" + s;
-  };
+  var ok = function (s) { return !!(s && s.ok !== false && s.connected !== false); };
   var num = function (v) {
-    if (v == null) return "—";
-    var n = Number(v);
-    if (n >= 100000) return (n / 1000).toFixed(0) + "k";
-    if (n >= 10000) return (n / 1000).toFixed(1) + "k";
-    return n.toLocaleString();
+    if (v == null || !isFinite(v)) return "–";
+    if (v >= 1e6) return (v / 1e6).toFixed(1) + "m";
+    if (v >= 1e5) return Math.round(v / 1e3) + "k";
+    return Math.round(v).toLocaleString("en-GB");
+  };
+  var gbp = function (v) {
+    if (v == null || !isFinite(v)) return "–";
+    var a = Math.abs(v), s = a >= 100 || a === 0 ? Math.round(a).toLocaleString("en-GB") : a.toFixed(2);
+    return (v < 0 ? "−£" : "£") + s;
+  };
+  var pct = function (v) { return v == null || !isFinite(v) ? "–" : (v > 0 && v < .1 ? (v * 100).toFixed(1) : Math.round(v * 100)) + "%"; };
+  var parse = function (d) { return new Date(d + "T12:00:00Z"); };
+  var iso = function (t) { return t.toISOString().slice(0, 10); };
+  var addDays = function (d, n) { var t = parse(d); t.setUTCDate(t.getUTCDate() + n); return iso(t); };
+  var dfmt = function (d, o) { o.timeZone = "UTC"; return parse(d).toLocaleDateString("en-GB", o).replace(",", ""); };
+  var dayShort = function (d) { return dfmt(d, { day: "numeric", month: "short" }); };
+  var dayLong = function (d) { return dfmt(d, { weekday: "short", day: "numeric", month: "short" }); };
+  var region = null;
+  try { region = new Intl.DisplayNames(["en-GB"], { type: "region" }); } catch (e) { region = null; }
+  var A3 = { GBR: "GB", USA: "US", AUS: "AU", IRL: "IE", CAN: "CA", NZL: "NZ", DEU: "DE", FRA: "FR", ESP: "ES", ITA: "IT", NLD: "NL", ZAF: "ZA", JPN: "JP", SWE: "SE", NOR: "NO", DNK: "DK", IND: "IN", SGP: "SG", ARE: "AE" };
+  var country = function (c) {
+    c = A3[c] || c;
+    if (!c || c === "??") return "Unknown";
+    try { return region ? region.of(c) : c; } catch (e) { return c; }
+  };
+  var sum = function (rows, k) { var t = 0; (rows || []).forEach(function (r) { t += Number(r[k]) || 0; }); return t; };
+
+  // ---- icons ---------------------------------------------------------------
+  var svgI = function (p, w) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; };
+  var I = {
+    info: svgI('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>'),
+    chev: svgI('<path d="M9 5l7 7-7 7"/>', 2.2),
+    ref: svgI('<path d="M20 11a8 8 0 10-2.3 6.7M20 5v6h-6"/>', 2),
+    home: svgI('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>', 2),
+    act: svgI('<path d="M4 6.5l1.6 1.6L8.5 5M4 17l1.6 1.6 2.9-3.1M12.5 7H20M12.5 17.500H20"/>', 2),
+    up: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1l4.500 8h-9z" fill="currentColor"/></svg>',
+    down: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9L.5 1h9z" fill="currentColor"/></svg>'
+  };
+  var stars = function (n) {
+    var h = '<span class="stars" role="img" aria-label="' + (Math.round(n * 10) / 10) + ' out of 5">';
+    for (var i = 0; i < 5; i++) {
+      var f = Math.max(0, Math.min(1, n - i));
+      h += '<svg viewBox="0 0 20 20"><path d="M10 1.500l2.600 5.500 6 .8-4.400 4.200 1.100 6L10 15.100 4.700 18l1.100-6L1.400 7.800l6-.8z" fill="var(--dot)"/>' +
+        (f > 0 ? '<svg x="0" y="0" width="' + (20 * f) + '" height="20" viewBox="0 0 ' + (20 * f) + ' 20" style="overflow:hidden"><path d="M10 1.500l2.600 5.500 6 .8-4.400 4.200 1.100 6L10 15.100 4.700 18l1.100-6L1.400 7.800l6-.8z" fill="var(--ink)"/></svg>' : "") + "</svg>";
+    }
+    return h + "</span>";
   };
 
-  // ---- info sheet content (plain English, no jargon) ----------------------
-  var INFO = {
-    users: { t: "Users", b: "Counts <b>signed-in accounts only</b> — sign-in is optional, so people who use the app without an account appear only under Activity. Your own test devices and TestFlight-era accounts are excluded from these numbers; the toggle above the cards reveals them." },
-    mrr: { t: "Est. MRR", b: "<b>Monthly Recurring Revenue</b> — a run-rate, not money received. It assumes every currently active subscriber keeps paying: each monthly sub adds $2.99, each annual sub adds $19.99 divided by 12 (about $1.67). Apple's commission is not deducted, and test subscriptions are excluded." },
-    gross: { t: "Gross estimates", b: "Each real <b>subscribed</b> or <b>renewed</b> event counts once at its USD list price ($2.99 monthly, $19.99 annual). It is an <b>estimate before Apple's 15–30% commission</b>, not a payout — Apple pays out roughly a month after each fiscal month closes. Only purchases Apple confirmed in its production environment count; TestFlight sandbox renewals (annual subs fake-renew every hour during testing) are excluded." },
-    revevents: { t: "Subscription events", b: "What Apple told us in the last 30 days: <b>subscribed</b> = new subscription, <b>renewed</b> = an existing one billed again, <b>expired</b> = lapsed, <b>revoked</b> = refunded or cancelled by Apple. Only production events are shown here; the test toggle reveals sandbox ones." },
-    ai: { t: "AI usage & cost", b: "What Toayen's AI features cost. The headline is an <b>in-house estimate</b> (every request's tokens × the model's price). The <b>billed by Anthropic</b> line is the real invoice figure from Anthropic's own reporting — it covers whole days, so today's spend appears tomorrow." },
-    credits: { t: "Credits remaining", b: "Anthropic has no balance API, so this is <b>derived</b>: the balance recorded on a baseline date, minus everything billed since. It drifts after a top-up until the baseline is reset (see docs/dashboard.md). Treat it as an approximation." },
-    work: { t: "Work", b: "Open GitHub issues by workflow stage: <b>ready</b> = waiting for a plan, <b>planned</b> = plan waiting for your approval, <b>approved</b> = being coded, <b>review</b> = fixed and waiting for your testing, <b>changes-needed</b> = failed testing. The Work tab breaks everything down by type — bugs, features, marketing." },
-    categories: { t: "Categories", b: "<b>Bugs</b> = something broken. <b>Features</b> = enhancements and new ideas. <b>Marketing</b> = growth work, not app code. <b>Other</b> = everything unlabelled — docs, chores, questions." },
-    appstore: { t: "App Store", b: "Live version status straight from App Store Connect, the public star rating per storefront, and the latest written customer reviews. TestFlight feedback is separate — it auto-files as GitHub issues and shows under Work." },
-    activity: { t: "Activity", b: "Anonymous in-app events from <b>all devices</b>, signed-in or not — so this is the truest picture of real usage. No personal data: just event counts by day and country." },
-    devices: { t: "Push devices", b: "Devices that can receive a push notification — <b>not the same as users</b>. A device registers only when its owner is signed in <b>and</b> has allowed notifications; decline the prompt and it never appears here. It counts devices, not people: one person with an iPhone and an iPad counts twice, a user who declined notifications counts zero. <b>Tips &amp; offers</b> is the subset of registered devices that also left the marketing switch on — only those can receive campaign pushes." },
-    health: { t: "Server health", b: "How much of the Supabase plan the database is using, the tables that grow with usage, and <b>throttled callers</b> — clients currently being rate-limited (#566), which doubles as an abuse alarm. A red alert here means act this month, not this minute: the remedy is usually a plan upgrade, which is a button and a bill. A daily watcher files a GitHub issue when a threshold trips, so the board hears about capacity before the app feels it." },
-    sm_players: { t: "Shotmaker players", b: "Players who have signed in to Shotmaker's online game with <b>Game Center</b>. Someone who only plays offline never reaches the server, so this is a floor, not the number of downloads. <b>Seen</b> means the phone signed in during that window (it does so when the game opens online). Your own owner accounts are left out of every Shotmaker figure." },
-    sm_rounds: { t: "Rounds sent", b: "Finished rounds the phones have sent to the server: <b>handicap</b> rounds, <b>daily challenge</b> attempts, <b>match</b> rounds and <b>tournament</b> rounds. Practice rounds, single holes, the range and single-device matches are never sent. <b>Rejected</b> means the server replayed the round and the card did not match." },
-    sm_play: { t: "Matches and tournaments", b: "<b>Open matches</b> are online matches whose window is still open. The weekly tournament line counts players who have entered this week's event." },
-    sm_appstore: { t: "Shotmaker on the App Store", b: "Shotmaker Golf's two newest versions and their state in App Store Connect, the public star rating per storefront once there are ratings, and the latest written reviews. Downloads and Club sales are not shown yet: they come from App Store Connect's sales reports, which need a key with the Sales role." },
-    sm_work: { t: "Shotmaker issues", b: "Open issues in the Shotmaker repository by stage: <b>planned</b> = a plan waiting for your approval, <b>review</b> = built and waiting for your testing, <b>changes-needed</b> = sent back after testing. Tap an issue to open it on GitHub." },
-    test: { t: "Test data", b: "Your own devices, TestFlight-era accounts, and Apple sandbox purchases. Hidden from every headline number so they reflect real customers — but kept, never deleted. Sandbox subscriptions behave strangely by design: an annual sub renews <b>every hour</b> during testing, which is why test 'revenue' looks huge." }
+  // ---- the figures ---------------------------------------------------------
+  // Every metric is a daily series by app. A day with no figure yet is null,
+  // never nought, so a gap in Apple's reports is not drawn as a bad day.
+  var sales = function () { return D.sales && ok(D.sales) && D.sales.apps && D.sales.as_of ? D.sales : null; };
+  // Apple's reports are fetched a few days at a time, newest first. Days before
+  // the first one with a figure, but after the release, are not fetched yet.
+  function fetchedFrom(app) {
+    var a = sales() && sales().apps[app]; if (!a) return null;
+    for (var i = 0; i < a.days.length; i++) { var r = a.days[i]; if (r.first || r.re || r.updates || r.purchases || r.proceeds) return r.d; }
+    return null;
+  }
+  function whole(app) {
+    var a = sales() && sales().apps[app], f = fetchedFrom(app);
+    if (!f) return false;
+    var from = a.released && a.released > a.days[0].d ? a.released : a.days[0].d;
+    return f <= addDays(from, 5);
+  }
+  function salesNote() {
+    var s = D.sales;
+    if (!s || s.connected === false) return "Downloads, proceeds and purchases start here once Apple's sales reports are connected.";
+    if (s.refused) return "Apple refused the sales key. It needs the Sales role in App Store Connect.";
+    if (s.ok === false) return "Apple's sales reports could not be read just now.";
+    return "Apple's first daily report has not arrived yet. It comes the day after the first downloads.";
+  }
+  var salesEnd = function () { return sales() ? sales().as_of : addDays(iso(new Date(D.generated_at)), -1); };
+  var METRICS = {
+    proceeds: { l: "Proceeds", f: gbp, src: "sales", b: "What Apple expects to pay you after its commission and local tax, converted to pounds. Apple settles the exact amount about a month after each month ends." },
+    first: { l: "Downloads", f: num, src: "sales", b: "People who downloaded the app for the first time. Updates and repeat downloads by the same person are left out." },
+    purchases: { l: "Purchases", f: num, src: "sales", b: "Paid purchases: new subscriptions, subscription renewals and one-off purchases." },
+    rounds: { l: "Rounds", f: num, src: "rounds", b: "Finished rounds that players' phones have sent to the server: handicap, daily challenge, match and tournament rounds. Practice rounds are never sent, and your own rounds are left out." },
+    gifts: { l: "Gifts added", f: num, src: "gifts", b: "Gifts added to anyone's list, on every device, whether or not its owner has signed in." }
+  };
+  function series(app, m) {
+    var map = {};
+    if (METRICS[m].src === "sales") {
+      var s = sales(), a = s && s.apps[app];
+      if (!a) return null;
+      var from = fetchedFrom(app), rel = a.released;
+      (a.days || []).forEach(function (r) { if (r[m] != null && from && (whole(app) || r.d >= from || (rel && r.d < rel))) map[r.d] = Number(r[m]); });
+      return map;
+    }
+    if (m === "rounds") {
+      var sv = (D.shotmaker || {}).server;
+      if (app !== "shotmaker" || !ok(sv) || !sv.rounds) return null;
+      if (sv.rounds.days) sv.rounds.days.forEach(function (r) { map[r.d] = r.handicap + r.challenge + r.match + r.tournament; });
+      else (sv.rounds.perDay14d || []).forEach(function (r) { map[r.day] = r.n; });
+      return map;
+    }
+    var ac = D.activity;
+    if (app !== "gift" || !ok(ac) || !ac.days) return null;
+    ac.days.forEach(function (r) { map[r.d] = r.added; });
+    return map;
+  }
+  function released(app) {
+    var a = sales() && sales().apps[app];
+    if (a && a.released) return a.released;
+    var r = (D.releases || []).filter(function (x) { return x.app === app; }).map(function (x) { return x.d; }).sort();
+    return r[0] || null;
+  }
+  function windowOf(app, m, n, back) {
+    var s = series(app, m), end = addDays(salesEnd(), -(back || 0)), out = [], has = 0;
+    for (var i = n - 1; i >= 0; i--) {
+      var d = addDays(end, -i), v = s && s[d] != null ? s[d] : null;
+      if (v != null) has++;
+      out.push({ d: d, v: v });
+    }
+    return { days: out, has: has, total: has ? out.reduce(function (t, r) { return t + (r.v || 0); }, 0) : null };
+  }
+  function isNew(app) { var r = released(app); return !!r && r > addDays(salesEnd(), 1 - 2 * period); }
+  // Change on the period before, only where that period is whole.
+  function change(app, m) {
+    var cur = windowOf(app, m, period, 0), prev = windowOf(app, m, period, period), rel = released(app);
+    if (cur.total == null || prev.has < period || !prev.total) return null;
+    if (rel && rel > prev.days[0].d) return null;
+    return { p: cur.total / prev.total - 1, cur: cur.total, prev: prev.total };
+  }
+  function changeAll(apps, m) {
+    var c = 0, p = 0, any = false;
+    for (var i = 0; i < apps.length; i++) {
+      var x = change(apps[i], m), w = windowOf(apps[i], m, period, 0);
+      if (!x) { if (w.total) return null; continue; }
+      any = true; c += x.cur; p += x.prev;
+    }
+    return any && p ? { p: c / p - 1, cur: c, prev: p } : null;
+  }
+  var deltaHtml = function (x) {
+    if (!x) return "";
+    var r = Math.round(x.p * 100);
+    if (!r) return '<span class="delta flat">No change</span>';
+    return '<span class="delta ' + (r > 0 ? "up" : "down") + '">' + (r > 0 ? I.up : I.down) + Math.abs(r) + "%</span>";
   };
 
-  // ---- small builders ------------------------------------------------------
-  var infoBtn = function (id) {
-    return INFO[id] ? '<button class="i" data-info="' + id + '" aria-label="Explain">i</button>' : "";
+  // ---- drawing -------------------------------------------------------------
+  var chart = function (fn, label) {
+    charts.push(fn);
+    return '<div class="ch" data-ch="' + (charts.length - 1) + '" role="img" aria-label="' + esc(label) + '"></div>';
   };
-  var kv = function (v, k, cls, infoId) {
-    var info = infoId && INFO[infoId]
-      ? '<button class="i sm" data-info="' + infoId + '" aria-label="Explain">i</button>' : "";
-    return '<div class="kv"><div class="v ' + (cls || "") + '">' + v + '</div><div class="k">' + esc(k) + info + "</div></div>";
-  };
-  var tile = function (v, k, raw, fmt) {
-    var cu = raw == null ? "" : ' data-cu="' + raw + '" data-fmt="' + (fmt || "num") + '"';
-    return '<div class="tile"><div class="v"' + cu + ">" + v + '</div><div class="k">' + esc(k) + "</div></div>";
-  };
-  var bars = function (rows, max) {
-    var m = max || 1;
-    rows.forEach(function (r) { if (r.n > m) m = r.n; });
-    return rows.map(function (r) {
-      return '<div class="row"><div class="lbl">' + esc(r.l) + '</div><div class="bar"><i style="width:' +
-        (r.n ? Math.max(4, Math.round(r.n / m * 100)) : 0) + '%;background:' + (r.c || "var(--faint)") +
-        '"></i></div><div class="n">' + num(r.n) + "</div></div>";
-    }).join("");
-  };
-  var spark = function (series, color) {
-    if (!series || !series.length) return "";
-    var max = 0.0001;
-    series.forEach(function (p) { if (p.v > max) max = p.v; });
-    var W = 300, H = 44, PAD = 2;
-    var pts = series.map(function (p, i) {
-      var x = PAD + i * (W - 2 * PAD) / Math.max(1, series.length - 1);
-      var y = H - PAD - (p.v / max) * (H - 2 * PAD - 6);
-      return x.toFixed(1) + "," + y.toFixed(1);
+  function mount() {
+    var els = document.querySelectorAll("[data-ch]");
+    Array.prototype.forEach.call(els, function (el) {
+      var w = el.clientWidth;
+      if (w) el.innerHTML = charts[+el.getAttribute("data-ch")](w, el);
     });
-    var first = pts[0].split(","), last = pts[pts.length - 1].split(",");
-    var area = pts.join(" ") + " " + last[0] + "," + (H - PAD) + " " + first[0] + "," + (H - PAD);
-    return '<svg class="spark" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none">' +
-      '<polygon points="' + area + '" fill="' + color + '" opacity="0.08"/>' +
-      '<polyline class="ln" pathLength="1" points="' + pts.join(" ") + '" fill="none" stroke="' + color +
-      '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+  }
+  function nice(max) {
+    if (!(max > 0)) return { top: 1, step: 1 };
+    var raw = max / 3, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), k = [1, 2, 2.5, 5, 10], s = 10 * p;
+    for (var i = 0; i < k.length; i++) if (k[i] * p >= raw) { s = k[i] * p; break; }
+    if (s < 1) s = 1;
+    if (s === 2.5) s = 3;
+    return { top: Math.ceil(max / s) * s, step: s };
+  }
+  var capped = function (x, y, w, h, r) {
+    r = Math.min(r, w / 2, h);
+    return "M" + x + " " + (y + h) + "V" + (y + r) + "q0 " + (-r) + " " + r + " " + (-r) + "H" + (x + w - r) + "q" + r + " 0 " + r + " " + r + "V" + (y + h) + "z";
   };
-  var section = function (title, inner, infoId) {
-    return '<div class="card"><div class="h2row"><h2>' + esc(title) + "</h2>" + infoBtn(infoId) + "</div>" + inner + "</div>";
-  };
-  var missing = function (what, secret) {
-    return '<div class="miss">' + esc(what) + " — add the <code>" + esc(secret) + "</code> secret (docs/dashboard.md)</div>";
-  };
-  var failed = function (s) {
-    return '<div class="err">Source error: ' + esc(s && s.error || "unknown") + "</div>";
-  };
-  var STATE_LABELS = {
-    READY_FOR_SALE: "Live", PENDING_DEVELOPER_RELEASE: "Pending release",
-    WAITING_FOR_REVIEW: "Waiting for review", IN_REVIEW: "In review",
-    PREPARE_FOR_SUBMISSION: "Preparing", REJECTED: "Rejected",
-    DEVELOPER_REJECTED: "Developer rejected", ACCEPTED: "Accepted",
-    PROCESSING_FOR_APP_STORE: "Processing", PENDING_APPLE_RELEASE: "Pending Apple release",
-  };
-  var stateLabel = function (s) {
-    if (!s) return "—";
-    return STATE_LABELS[s] || String(s).toLowerCase().replace(/_/g, " ");
-  };
-  var STAGE_META = {
-    ready: { l: "Ready", c: "var(--warn)" },
-    planned: { l: "Planned", c: "var(--muted)" },
-    approved: { l: "In progress", c: "var(--good)" },
-    review: { l: "To test", c: "var(--info)" },
-    "changes-needed": { l: "Changes needed", c: "var(--bad)" },
-    none: { l: "Unlabelled", c: "var(--faint)" },
-  };
-  var CATS = [
-    { k: "all", l: "All" }, { k: "bug", l: "Bugs" }, { k: "enhancement", l: "Features" },
-    { k: "marketing", l: "Marketing" }, { k: "other", l: "Other" },
-  ];
 
-  // ---- overview sections ---------------------------------------------------
-
-  function heroHtml(d) {
-    var u = d.users, r = d.revenue, ai = d.ai, w = d.work;
-    var uo = u && u.ok, ro = r && r.ok;
-    return '<div class="tiles">' +
-      tile(uo ? num(u.total) : "—", "Users", uo ? u.total : null, "num") +
-      tile(uo ? num(u.premium_active) : "—", "Premium", uo ? u.premium_active : null, "num") +
-      tile(ro ? money(r.est_mrr) : "—", "Est. MRR", ro ? r.est_mrr : null, "money") +
-      "</div><div class=\"tiles\">" +
-      tile(ro ? money(r.est_gross_ever) : "—", "Gross · ever", ro ? r.est_gross_ever : null, "money") +
-      tile(ai && ai.ok ? money(ai.month.cost) : "—", "AI · month", ai && ai.ok ? ai.month.cost : null, "money") +
-      tile(w && w.ok && w.connected ? num(w.open) : "—", "Open issues", w && w.ok && w.connected ? w.open : null, "num") +
-      "</div>";
-  }
-
-  function testBannerHtml(d) {
-    var u = d.users, r = d.revenue;
-    var tu = u && u.ok && u.test ? u.test.users : 0;
-    var evs = r && r.ok && r.test ? r.test.events_ever : {};
-    var te = 0;
-    Object.keys(evs || {}).forEach(function (k) { te += evs[k]; });
-    if (!tu && !te) return "";
-    var msg = showTest
-      ? "Showing test data — " + num(tu) + " test accounts, " + num(te) + " sandbox events"
-      : num(tu) + " test accounts &amp; " + num(te) + " sandbox events hidden";
-    return '<div class="banner' + (showTest ? " showing" : "") + '"><div class="msg">' + msg +
-      ' <button class="i" data-info="test" aria-label="Explain" style="vertical-align:-5px">i</button></div>' +
-      '<button id="testtoggle">' + (showTest ? "Hide" : "Show") + "</button></div>";
-  }
-
-  function usersHtml(s) {
-    if (!s.ok) return section("Users", failed(s), "users");
-    var inner = '<div class="big">' + num(s.total) + "<small>signed-in users</small></div>";
-    var pf = s.premium_active + s.free;
-    if (pf > 0) {
-      inner += '<div class="split">' +
-        '<i style="width:' + (s.premium_active / pf * 100) + '%;background:var(--good)"></i>' +
-        '<i style="width:' + (s.free / pf * 100) + '%;background:#333"></i></div>' +
-        '<div class="note" style="margin-top:0">' + num(s.premium_active) + " premium · " + num(s.free) + " free" +
-        (s.premium_lapsed ? " · " + num(s.premium_lapsed) + " lapsed" : "") + "</div>";
-    }
-    inner += '<div class="grid3">' +
-      kv("+" + num(s.new_7d), "new · 7d") + kv("+" + num(s.new_30d), "new · 30d") +
-      kv(num(s.devices), "push devices", "", "devices") + "</div>";
-    if (s.by_country && s.by_country.length) {
-      inner += '<div class="list">' + bars(s.by_country.map(function (c) {
-        return { l: c.code, n: c.count };
-      })) + "</div>";
-    }
-    if (showTest && s.test && s.test.users > 0) {
-      inner += '<div class="testblock">Test data: <b>' + num(s.test.users) + " accounts</b> (" +
-        num(s.test.premium_active) + " with sandbox premium) · " + num(s.test.devices) + " push devices</div>";
-    }
-    var optin = s.devices === 1
-      ? (s.marketing_opt_in === 1 ? "and it allows tips &amp; offers" : "and it has tips &amp; offers switched off")
-      : "with tips &amp; offers on for " + num(s.marketing_opt_in) + " of them";
-    inner += '<div class="note">Pushes can reach ' + num(s.devices) +
-      (s.devices === 1 ? " device" : " devices") +
-      " — a device registers only once notifications are allowed, so users who declined are not counted — " +
-      optin + ". Sign-in is optional — anonymous users appear under Activity.</div>";
-    return section("Users", inner, "users");
-  }
-
-  function revenueHtml(s) {
-    if (!s.ok) return section("Revenue", failed(s), "gross");
-    var inner = '<div class="h2row" style="margin:0 0 2px"><div class="big" style="flex:1">' + money(s.est_mrr) +
-      "<small>est. MRR</small></div>" + infoBtn("mrr") + "</div>" +
-      '<div class="grid3">' +
-      kv(money(s.est_gross_month), "this month") +
-      kv(money(s.est_gross_year), "this year") +
-      kv(money(s.est_gross_ever), "all time") + "</div>" +
-      '<div class="grid2">' +
-      kv(num(s.active_monthly), "monthly subs") + kv(num(s.active_annual), "annual subs") + "</div>";
-    var ev = s.events_30d || {};
-    inner += '<div class="chips">' +
-      '<span class="chip good">+' + num(ev.subscribed || 0) + " subscribed</span>" +
-      '<span class="chip">' + num(ev.renewed || 0) + " renewed</span>" +
-      '<span class="chip warn">' + num(ev.expired || 0) + " expired</span>" +
-      '<span class="chip bad">' + num(ev.revoked || 0) + " revoked</span></div>";
-    if (showTest && s.test) {
-      var t = s.test;
-      inner += '<div class="testblock">Test / sandbox: <b>' + money(t.est_gross_ever) +
-        "</b> fake gross ever · " + money(t.est_mrr) + " fake MRR · " +
-        num(t.active_monthly + t.active_annual) + " sandbox subs</div>";
-    }
-    inner += '<div class="note">Real purchases only — Apple-verified in production, test devices excluded. ' +
-      esc(s.note || "") + "</div>";
-    return section("Revenue", inner, "gross");
-  }
-
-  function aiHtml(s) {
-    if (!s.ok) return section("AI usage & cost", failed(s), "ai");
-    var m = s.month, l = s.last30;
-    var inner = '<div class="big">' + money(m.cost) + "<small>this month (est.)</small></div>";
-    if (s.actuals && s.actuals.connected) {
-      var cr = s.actuals.credits;
-      inner += '<div class="note" style="margin-top:2px">Billed by Anthropic, last 30 days: <b>' +
-        money(s.actuals.cost_30d) + "</b>" +
-        (cr ? ' &nbsp;·&nbsp; Credits remaining ≈ <b>' + money(cr.remaining) + "</b> <button class=\"i\" data-info=\"credits\" aria-label=\"Explain\" style=\"vertical-align:-5px\">i</button>" : "") +
-        "</div>";
-    }
-    inner += spark(l.cost_by_day, "var(--warn)");
-    var errCls = l.errors > 0 ? "bad" : "";
-    inner += '<div class="grid3" style="margin-top:6px">' +
-      kv(num(l.requests), "requests · 30d") +
-      kv(num(l.errors), "errors", errCls) +
-      kv(l.avg_ms != null ? num(l.avg_ms) + "ms" : "—", "avg latency") + "</div>" +
-      '<div class="grid3">' +
-      kv(num(m.suggestions), "suggestions") + kv(num(m.guides), "guide refreshes") +
-      kv(money(s.ever_cost), "cost · ever") + "</div>";
-    if (l.by_model && l.by_model.length) {
-      inner += '<div class="list">' + l.by_model.map(function (mm) {
-        return '<div class="item"><div class="ti">' + esc(mm.model) + '</div><div class="tag">' +
-          num(mm.requests) + " req · " + money(mm.cost) + "</div></div>";
-      }).join("") + "</div>";
-    }
-    if (m.top_user_suggestions > 0) {
-      inner += '<div class="note">Heaviest user this month: ' + num(m.top_user_suggestions) +
-        " / 50 suggestions.</div>";
-    }
-    if (!(s.actuals && s.actuals.connected)) {
-      inner += '<div class="note">Costs are in-house estimates from request_log. For billed actuals add ' +
-        "<code>ANTHROPIC_ADMIN_KEY</code>.</div>";
-    }
-    return section("AI usage & cost", inner, "ai");
-  }
-
-  function appStoreHtml(s) {
-    if (!s.ok) return section("App Store", failed(s), "appstore");
-    var inner = "";
-    var v = (s.versions || [])[0];
-    if (v) {
-      var live = v.state === "READY_FOR_SALE";
-      inner += '<div class="big">' + esc(v.version || "") + '<small class="' +
-        (live ? "good" : "warn") + '">' + esc(stateLabel(v.state)) + "</small></div>";
-    } else if (!s.connected) {
-      inner += missing("App Store status not connected", "ASC_PRIVATE_KEY");
-    }
-    if (s.storefronts && s.storefronts.length) {
-      inner += '<div class="grid2">' + s.storefronts.map(function (f) {
-        var r = f.rating != null ? Number(f.rating).toFixed(1) : "—";
-        return kv(r + " ★", f.country + " · " + num(f.ratings_count) + " ratings");
-      }).join("") + "</div>";
-    } else {
-      inner += '<div class="note">Not on the storefront yet — ratings appear once the app is released.</div>';
-    }
-    if (s.reviews && s.reviews.length) {
-      inner += '<div class="list">' + s.reviews.slice(0, 5).map(function (r) {
-        var stars = "";
-        for (var i = 0; i < (r.rating || 0); i++) stars += "★";
-        return '<div class="item" style="display:block"><span class="stars">' + stars +
-          '</span> <b style="font-size:13px">' + esc(r.title || "") + "</b>" +
-          '<div class="muted" style="font-size:12.5px;margin-top:2px">' + esc(r.body || "") +
-          '</div><div class="tag" style="margin-top:3px">' + esc(r.nickname || "") + " · " +
-          esc(r.territory || "") + "</div></div>";
-      }).join("") + "</div>";
-    } else if (s.connected) {
-      inner += '<div class="note">No customer reviews yet. TestFlight feedback auto-files under Work (label: testflight).</div>';
-    }
-    return section("App Store", inner, "appstore");
-  }
-
-  function activityHtml(s) {
-    if (!s.ok) return section("Activity", failed(s), "activity");
-    var inner = '<div class="big">' + num(s.events_14d) + "<small>events · 14 days</small></div>" +
-      spark(s.per_day_14d, "var(--good)");
-    var t = s.by_type || {};
-    inner += '<div class="grid3" style="margin-top:6px">' +
-      kv(num(t.gift_added), "gifts added") +
-      kv(num(t.gift_purchased), "bought") +
-      kv(num(t.gift_given), "given") + "</div>" +
-      '<div class="grid3">' +
-      kv(num(t.suggestion_saved), "AI saves") +
-      kv(num(t.link_saved), "links saved") +
-      kv(num(s.total_events), "events · ever") + "</div>";
-    if (s.top_countries_14d && s.top_countries_14d.length) {
-      inner += '<div class="list">' + bars(s.top_countries_14d.map(function (c) {
-        return { l: c.code, n: c.count };
-      })) + "</div>";
-    }
-    inner += '<div class="note">Anonymous gift events from all devices (signed-in or not).</div>';
-    return section("Activity", inner, "activity");
-  }
-
-  function bytesHuman(n) {
-    if (!isFinite(n)) return "—";
-    if (n >= 1073741824) return (n / 1073741824).toFixed(2) + " GB";
-    if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB";
-    return Math.round(n / 1024) + " KB";
-  }
-
-  function healthHtml(s) {
-    if (!s.ok) return section("Server health", failed(s), "health");
-    var pct = s.db_percent_of_plan;
-    var tone = pct >= 70 ? "var(--bad)" : pct >= 40 ? "var(--warn)" : "var(--good)";
-    var inner = '<div class="big" style="color:' + tone + '">' + pct + "%<small>of database plan · " +
-      bytesHuman(s.db_bytes) + " of " + bytesHuman(s.plan_db_bytes) + "</small></div>";
-    if (s.alerts && s.alerts.length) {
-      inner += '<div class="err">' + s.alerts.map(esc).join("<br>") + "</div>";
-    }
-    inner += '<div class="grid3" style="margin-top:6px">' +
-      kv(num(s.throttled_now), "throttled callers") +
-      kv(num(s.tables_total), "tables") +
-      kv("", "") + "</div>";
-    if (s.tables && s.tables.length) {
-      inner += '<div class="list">' + bars(s.tables.map(function (t) {
-        return { l: t.name.replace(/_/g, " "), n: t.rows };
-      })) + "</div>";
-    }
-    inner += '<div class="note">Rows in the tables that grow with usage. The daily watcher files a GitHub issue if any threshold trips.</div>';
-    return section("Server health", inner, "health");
-  }
-
-  function workSummaryHtml(s) {
-    if (!s.ok) return section("Work", failed(s), "work");
-    if (!s.connected) return section("Work", missing("GitHub not connected", "GITHUB_TOKEN"), "work");
-    var c = s.by_category || {};
-    var st = s.by_stage || {};
-    var inner = '<div class="big">' + num(s.open) + "<small>open issues</small></div>" +
-      '<div class="chips">' +
-      '<span class="chip">' + num(c.bug || 0) + " bugs</span>" +
-      '<span class="chip">' + num(c.enhancement || 0) + " features</span>" +
-      '<span class="chip">' + num(c.marketing || 0) + " marketing</span>" +
-      '<span class="chip">' + num(c.other || 0) + " other</span></div>";
-    var attention = [];
-    if (st["changes-needed"]) attention.push('<span class="bad">' + num(st["changes-needed"]) + " need changes</span>");
-    if (st.review) attention.push('<span class="infoc">' + num(st.review) + " waiting for your testing</span>");
-    if (st.planned) attention.push(num(st.planned) + " plans awaiting approval");
-    if (attention.length) inner += '<div class="note">' + attention.join(" · ") + "</div>";
-    inner += '<div class="seg" style="margin-top:12px"><button data-goto="work">Open the Work tab →</button></div>';
-    return section("Work", inner, "work");
-  }
-
-  // ---- work page -----------------------------------------------------------
-
-  function workListHtml(s) {
-    var rows = (s.issues || []).filter(function (i) {
-      return workFilter === "all" || i.category === workFilter;
+  // The cover's chart: a column a day, one part an app, with the average of
+  // the period before as a reference and a mark where a version went live.
+  function dayColumns(apps, m, o) {
+    var f = METRICS[m].f;
+    var wins = apps.map(function (a) { return windowOf(a, m, period, 0); });
+    var days = wins[0].days.map(function (r, i) {
+      var vs = wins.map(function (w) { return w.days[i].v; }), t = null;
+      vs.forEach(function (v) { if (v != null) t = (t || 0) + v; });
+      return { d: r.d, vs: vs, t: t };
     });
-    if (!rows.length) return '<div class="note">Nothing here right now.</div>';
-    return rows.map(function (i) {
-      var sm = STAGE_META[i.stage || "none"] || STAGE_META.none;
-      var sev = i.severity ? " · " + esc(i.severity) : "";
-      return '<a class="item" href="' + REPO_URL + i.number + '" target="_blank" rel="noopener">' +
-        '<span class="dot" style="background:' + sm.c + '"></span>' +
-        '<span class="no">#' + i.number + '</span><span class="ti">' + esc(i.title) +
-        '</span><span class="tag">' + esc(sm.l) + sev + " · " + num(i.age_days) + "d</span></a>";
+    var ch = changeAll(apps, m), avg = ch ? ch.prev / period : null;
+    o.days = days;
+    return function (W) {
+      var H = W > 700 ? 290 : 206, top = 24, foot = 24, right = 44, pw = W - right, ph = H - top - foot, n = days.length;
+      var mx = 0; days.forEach(function (d) { if (d.t > mx) mx = d.t; });
+      if (avg > mx) mx = avg;
+      var ax = nice(mx), y = function (v) { return top + ph - v / ax.top * ph; }, slot = pw / n;
+      var bw = Math.min(24, Math.max(1.5, slot - (n > 60 ? 1 : n > 20 ? 3 : 8)));
+      o.slot = slot; o.n = n;
+      var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">';
+      for (var g = 0; g <= ax.top + 1e-9; g += ax.step) {
+        s += '<line x1="0" x2="' + pw + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--' + (g ? "grid" : "dot") + ')"/>' +
+          '<text x="' + W + '" y="' + (y(g) + 4) + '" text-anchor="end">' + (f === gbp ? "£" : "") + num(g) + "</text>";
+      }
+      days.forEach(function (d, i) {
+        var x = i * slot + (slot - bw) / 2, base = 0, parts = "";
+        var last = -1; d.vs.forEach(function (v, k) { if (v) last = k; });
+        d.vs.forEach(function (v, k) {
+          if (!v) return;
+          var y1 = y(base + v), h = y(base) - y1; base += v;
+          if (k < last && h > 3) { y1 += 1; h -= 1; }
+          if (k > 0 && h > 3 && base > v) h -= 1;
+          parts += '<path d="' + capped(x, y1, bw, Math.max(.8, h), k === last ? 4 : 0) + '" fill="' + APPS[apps[k]].c + '"/>';
+        });
+        s += '<g class="col grow" data-i="' + i + '" style="animation-delay:' + Math.round(i * 220 / n) + 'ms">' + parts + "</g>";
+      });
+      if (avg) {
+        s += '<line x1="0" x2="' + pw + '" y1="' + y(avg) + '" y2="' + y(avg) + '" stroke="var(--sec)" stroke-width="1.500" stroke-dasharray="6 4"/>';
+      }
+      // Releases, oldest first. Two or more within a label's width of each
+      // other share one label, on the last of them.
+      var marks = [];
+      (D.releases || []).forEach(function (r) {
+        if (apps.indexOf(r.app) < 0) return;
+        for (var i = 0; i < n; i++) if (days[i].d === r.d) marks.push({ x: i * slot + slot / 2, r: r });
+      });
+      marks.sort(function (p, q) { return p.x - q.x; });
+      var held = [];
+      marks.forEach(function (m, k) {
+        var next = marks[k + 1], cx = m.x;
+        s += '<line x1="' + cx + '" x2="' + cx + '" y1="6" y2="' + (top + ph) + '" stroke="var(--ink)" stroke-width="1" opacity=".55"/>' +
+          '<circle cx="' + cx + '" cy="8" r="4" fill="' + APPS[m.r.app].c + '"/>';
+        held.push(esc(m.r.version));
+        if (next && next.x - cx < 44) return;
+        var end = cx > pw - 40 - 30 * (held.length - 1);
+        var tx = end ? cx - 8 - (held.length > 1 ? cx - marks[k - held.length + 1].x : 0) : cx + 8;
+        s += '<text x="' + tx + '" y="12" text-anchor="' + (end ? "end" : "start") + '" style="fill:var(--ink)">' + held.join(" and ") + "</text>";
+        held = [];
+      });
+      if (apps.length === 1) {
+        var rd = released(apps[0]), ri = -1;
+        days.forEach(function (d, i) { if (d.d === rd) ri = i; });
+        if (ri * slot > 130) s += '<text x="' + (ri * slot / 2) + '" y="' + (top + ph / 2 + 4) + '" text-anchor="middle" style="font-size:13px">Before release</text>';
+      }
+      var ticks = n <= 7 ? days.map(function (_, i) { return i; }) : [0, Math.round((n - 1) / 3), Math.round((n - 1) * 2 / 3), n - 1];
+      ticks.forEach(function (i) {
+        var t = n <= 7 ? dfmt(days[i].d, { weekday: "short" }) : dayShort(days[i].d);
+        var a = n <= 7 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle";
+        s += '<text x="' + (a === "start" ? 0 : a === "end" ? pw : i * slot + slot / 2) + '" y="' + (H - 6) + '" text-anchor="' + a + '">' + t + "</text>";
+      });
+      return s + "</svg>";
+    };
+  }
+
+  // Dots of land with a circle a country: the area is the number.
+  var LAND = "000101f1fffe0000002007800000.000315501ffc00000203ffc04000.1800f97e0ff800060137ffffff00.7fff99ab0fe0003fdff7fffffffc.7fffffe7078380773ffffffffffc.fffffe1c060003cfffffffffff70.387ffe0600000167ffffffffc480.201fff878000110fffffffff0300.0017ffeff00029ffffffffffe100.000fffffc00017ffffffffff8000.0003ffff88000fffffffffffa000.0003fffe80000fbd77ffffff0000.0003fffe00001c4dbbfffffc0000.0003fff800003817f3ffffc84000.0001fff8000007807fffffe4c000.0000fff000003f80ffffffe20000.00003fb000003ffffffffff00000.00003c1000007ffefbffffe00000.00003c000000fffffe1ffff00000.00000c880001fffffe1f3e000000.000006c28000ffffbe0f1e100000.000001c00000ffffb80c0e000000.000000200000ffffe0060b000000.00000027c0007ffff80400000000.00000007e0003ffff80004000000.0000000ff80000fff00014400000.0000000ff80000ffe00004f80000.0000001ffe0000ffc00004c08000.0000000fffc0007fc00002006000.0000000fffc0007f80000080d000.00000007ffc0003fc00000000000.00000007ff80007fc80000030000.00000003ff80007fd800000fa000.00000001ff00007f1000001ff000.00000001ff00003f9000007ff800.00000001fc00003e0000007ff800.00000001fc00003f0000003ffc00.00000003f800001c0000007ff800.00000001f0000010000000207800.00000003e0000000000000007000.00000003c0000000000000000000.0000000700000000000000001010.0000000300000000000000000020.0000000700000000000000000000.0000000320000000000000000000.0000000300000000000000000000".split(".");
+  var LL = { GB: [-2, 54], IE: [-8, 53], US: [-98, 39], CA: [-105, 56], AU: [134, -25], NZ: [172, -41], DE: [10, 51], FR: [2.5, 46.5], ES: [-4, 40], PT: [-8, 39.5], IT: [12.5, 43], NL: [5.500, 52.3], BE: [4.5, 50.6], CH: [8, 47], AT: [14, 47.500], SE: [15, 62], NO: [9, 61], DK: [9.5, 56], FI: [26, 64], PL: [19, 52], CZ: [15.500, 49.8], GR: [22, 39], TR: [35, 39], RO: [25, 46], HU: [19, 47], UA: [31, 49], IS: [-19, 65], ZA: [24, -29], NG: [8, 9], KE: [38, 0], EG: [30, 27], MA: [-6, 32], IL: [35, 31.500], SA: [45, 24], AE: [54, 24], QA: [51, 25], IN: [79, 22], PK: [70, 30], TH: [101, 15], VN: [106, 16], MY: [102, 4], SG: [104, 1], ID: [114, -2], PH: [122, 12], JP: [138, 36], KR: [128, 36], CN: [104, 35], TW: [121, 24], HK: [114, 22], MX: [-102, 24], BR: [-52, -10], AR: [-65, -34], CL: [-71, -33], CO: [-73, 4], PE: [-75, -10], CY: [33, 35], MT: [14, 36], LU: [6, 49.700], HR: [16, 45.500], SK: [19, 48.700], BG: [25, 43], LT: [24, 55], LV: [25, 57], EE: [26, 59] };
+  function map(rows, colour) {
+    return function (W) {
+      var C = 110, R = 46, p = W / (C + .5), H = p * R, path = "";
+      LAND.forEach(function (row, y) {
+        for (var x = 0; x < C; x++) {
+          if (parseInt(row.charAt(x >> 2), 16) & (8 >> (x & 3)))
+            path += "M" + ((x + (y % 2 ? 1 : .5)) * p).toFixed(1) + " " + ((y + .5) * p).toFixed(1) + "h.01";
+        }
+      });
+      var mx = 0; rows.forEach(function (r) { if (r.n > mx) mx = r.n; });
+      var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '"><path d="' + path + '" stroke="var(--dot)" stroke-width="' + (p * .62).toFixed(2) + '" stroke-linecap="round" fill="none"/>';
+      rows.forEach(function (r) {
+        var q = LL[r.c]; if (!q || !r.n) return;
+        var x = (q[0] + 168) / 348 * C * p, y = (78 - q[1]) / 134 * H, rad = Math.max(3, Math.sqrt(r.n / mx) * W * .058);
+        s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + rad.toFixed(1) + '" fill="' + colour + '" fill-opacity=".72" stroke="var(--bg)" stroke-width="1.500"><title>' + esc(country(r.c)) + " " + num(r.n) + "</title></circle>";
+      });
+      return s + "</svg>";
+    };
+  }
+
+  // The week, hour by hour.
+  function heat(grid, colour) {
+    return function (W) {
+      var left = 34, cw = (W - left) / 24, chh = Math.min(26, Math.max(17, cw * 1.25)), H = chh * 7 + 22, mx = 0;
+      grid.forEach(function (r) { r.forEach(function (v) { if (v > mx) mx = v; }); });
+      var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">';
+      grid.forEach(function (r, d) {
+        s += '<text x="0" y="' + (d * chh + chh / 2 + 4) + '">' + DAYNAMES[d] + "</text>";
+        r.forEach(function (v, h) {
+          var t = mx ? v / mx : 0;
+          s += '<rect x="' + (left + h * cw + 1) + '" y="' + (d * chh + 1) + '" width="' + (cw - 2) + '" height="' + (chh - 2) + '" rx="2" fill="' + (v ? colour : "var(--track)") + '" fill-opacity="' + (v ? (.14 + .86 * t).toFixed(2) : 1) + '"><title>' + DAYNAMES[d] + " " + h + ":00, " + num(v) + "</title></rect>";
+        });
+      });
+      [[0, "00:00"], [6, "06:00"], [12, "12:00"], [18, "18:00"]].forEach(function (t) {
+        s += '<text x="' + (left + t[0] * cw + 1) + '" y="' + (H - 4) + '">' + t[1] + "</text>";
+      });
+      return s + "</svg>";
+    };
+  }
+
+  // What moved: bars either side of no change.
+  function moved(rows) {
+    return function (W) {
+      var rh = 46, H = rows.length * rh, mx = .1;
+      rows.forEach(function (r) { mx = Math.max(mx, Math.abs(r.p)); });
+      var neg = rows.some(function (r) { return r.p < 0; }), pos = rows.some(function (r) { return r.p > 0; });
+      var lab = 50, zero = !neg ? 0 : !pos ? W : Math.round(W * .38), room = Math.min(neg ? zero - lab : 1e9, pos ? W - zero - lab : 1e9);
+      var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">';
+      rows.forEach(function (r, i) {
+        var w = Math.max(2, Math.abs(r.p) / mx * room), y = i * rh + 21, up = r.p >= 0, x = up ? zero : zero - w, q = Math.min(4, w);
+        s += '<text x="0" y="' + (i * rh + 13) + '" style="font-size:14px;fill:var(--ink)">' + esc(r.l) + "</text>" +
+          '<path d="' + (up ? "M" + x + " " + y + "h" + (w - q) + "q" + q + " 0 " + q + " " + q + "v" + (14 - 2 * q) + "q0 " + q + " " + (-q) + " " + q + "h" + (q - w) + "z"
+            : "M" + (x + w) + " " + y + "h" + (q - w) + "q" + (-q) + " 0 " + (-q) + " " + q + "v" + (14 - 2 * q) + "q0 " + q + " " + q + " " + q + "h" + (w - q) + "z") + '" fill="' + APPS[r.app].c + '"/>' +
+          '<text x="' + (up ? x + w + 7 : x - 7) + '" y="' + (y + 12) + '" text-anchor="' + (up ? "start" : "end") + '" style="font-size:14px;font-weight:600;fill:var(--ink)">' + (Math.round(r.p * 100) ? (up ? "+" : "−") + Math.round(Math.abs(r.p) * 100) + "%" : "No change") + "</text>" + '<line x1="' + zero + '" x2="' + zero + '" y1="' + (y - 3) + '" y2="' + (y + 17) + '" stroke="var(--sec)"/>';
+      });
+      return s + "</svg>";
+    };
+  }
+
+  // Money in, money out, and what is left, each bar starting where the last ended.
+  function waterfall(rows) {
+    return function (W) {
+      var rh = 44, H = rows.length * rh, lo = 0, hi = 0, run = 0;
+      var b = rows.map(function (r) {
+        var a = r.total ? 0 : run, z = r.total ? run : run + r.v; run = z;
+        lo = Math.min(lo, a, z); hi = Math.max(hi, a, z);
+        return { a: Math.min(a, z), z: Math.max(a, z), r: r };
+      });
+      var k = W / ((hi - lo) || 1), X = function (v) { return (v - lo) * k; };
+      var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">';
+      b.forEach(function (q, i) {
+        var y = i * rh;
+        s += '<text x="0" y="' + (y + 13) + '" style="font-size:14px;fill:var(--ink)">' + esc(q.r.l) + "</text>" +
+          '<text x="' + W + '" y="' + (y + 13) + '" text-anchor="end" style="font-size:14px;font-weight:600;fill:var(--ink)">' + (hi >= 100 ? (q.r.v < 0 ? "−£" : "£") + num(Math.abs(q.r.v)) : gbp(q.r.v)) + "</text>" +
+          '<rect x="0" y="' + (y + 20) + '" width="' + W + '" height="12" fill="var(--track)"/>' +
+          '<rect x="' + X(q.a) + '" y="' + (y + 20) + '" width="' + Math.max(2, (q.z - q.a) * k) + '" height="12" fill="' + q.r.c + '"/>';
+      });
+      return s + "</svg>";
+    };
+  }
+
+  // Plain columns by band, split by app.
+  function bands(rows) {
+    return function (W) {
+      var H = 170, foot = 24, top = 20, ph = H - foot - top, mx = 1, slot = W / rows.length, bw = Math.min(46, slot - 14);
+      rows.forEach(function (r) { mx = Math.max(mx, r.gift + r.shotmaker); });
+      var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">';
+      rows.forEach(function (r, i) {
+        var x = i * slot + (slot - bw) / 2, t = r.gift + r.shotmaker, hs = r.shotmaker / mx * ph, hg = r.gift / mx * ph, y = top + ph;
+        if (r.shotmaker) s += '<path d="' + capped(x, y - hs, bw, hs, r.gift ? 0 : 4) + '" fill="var(--shot)"/>';
+        if (r.gift) s += '<path d="' + capped(x, y - hs - hg - (hs ? 2 : 0), bw, hg, 4) + '" fill="var(--gift)"/>';
+        s += '<text x="' + (x + bw / 2) + '" y="' + (y - hs - hg - 8) + '" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--ink)">' + num(t) + "</text>" +
+          '<text x="' + (x + bw / 2) + '" y="' + (H - 5) + '" text-anchor="middle">' + r.l + "</text>";
+      });
+      return s + '<line x1="0" x2="' + W + '" y1="' + (top + ph) + '" y2="' + (top + ph) + '" stroke="var(--dot)"/></svg>';
+    };
+  }
+
+  // ---- building blocks -----------------------------------------------------
+  function sec(id, title, find, inner, about, table) {
+    sheets[id] = { t: title, b: about, table: table };
+    return '<section class="sec"><div class="hd"><h2>' + esc(title) + "</h2>" +
+      (about ? '<button data-sheet="' + id + '" aria-label="About ' + esc(title) + '">' + I.info + "</button>" : "") + "</div>" +
+      (find ? '<p class="find">' + esc(find) + "</p>" : "") + inner + "</section>";
+  }
+  var none = function (t) { return '<p class="none">' + esc(t) + "</p>"; };
+  function hbars(rows, f) {
+    var mx = 0; rows.forEach(function (r) { mx = Math.max(mx, r.n); });
+    return '<div class="hb">' + rows.map(function (r) {
+      var parts = r.parts || [{ n: r.n, c: r.c }];
+      return '<div class="r"><span>' + esc(r.l) + '</span><span class="n">' + f(r.n) + (r.s ? "<small>" + esc(r.s) + "</small>" : "") + '</span><div class="bar">' +
+        parts.map(function (p) { return p.n ? '<i style="width:' + (p.n / (mx || 1) * 100).toFixed(1) + "%;background:" + p.c + '"></i>' : ""; }).join("") + "</div></div>";
+    }).join("") + "</div>";
+  }
+  function funnel(rows, c) {
+    rows = rows.filter(function (r) { return r.n != null; });
+    var mx = 1; rows.forEach(function (r) { mx = Math.max(mx, r.n); });
+    return '<div class="hb">' + rows.map(function (r, i) {
+      var st = i && rows[i - 1].n ? '<div class="step">' + I.down + "<b>" + pct(r.n / rows[i - 1].n) + "</b>" + esc(r.step || "went on") + "</div>" : "";
+      return st + '<div class="r"><span>' + esc(r.l) + '</span><span class="n">' + num(r.n) + '</span><div class="bar" style="height:22px"><i style="width:' + (r.n / mx * 100).toFixed(1) + "%;background:" + c + '"></i></div></div>';
+    }).join("") + "</div>";
+  }
+  function butterfly(rows) {
+    return '<div class="duo"><button data-go="gift"><img src="' + APPS.gift.icon + '" alt="">Gift Planner</button><button data-go="shotmaker"><img src="' + APPS.shotmaker.icon + '" alt="">Shotmaker</button></div>' +
+      rows.filter(function (r) { return r.g != null || r.s != null; }).map(function (r) {
+        var mx = r.max || Math.max(r.g || 0, r.s || 0) || 1;
+        var side = function (v) { return '<div class="h">' + (v ? '<i style="width:' + (v / mx * 68).toFixed(1) + '%"></i>' : "") + (v == null ? "–" : r.f(v)) + "</div>"; };
+        return '<div class="bf"><div class="l">' + esc(r.l) + '</div><div class="g">' + side(r.g) + side(r.s) + "</div></div>";
+      }).join("");
+  }
+  var stats = function (rows) {
+    return '<div class="stats' + (rows.length === 4 || rows.length === 2 ? " two" : "") + '">' + rows.map(function (r) { return '<div><div class="v fig">' + r[0] + '</div><div class="k">' + esc(r[1]) + "</div></div>"; }).join("") + "</div>";
+  };
+
+  // ---- shared sections -----------------------------------------------------
+  function win(app) { var s = sales(), a = s && s.apps[app]; return a && a.windows && a.windows[String(period)] || null; }
+  function whereSec(apps) {
+    var by = {};
+    apps.forEach(function (a) { var w = win(a); (w && w.countries || []).forEach(function (r) { var x = by[r.c] = by[r.c] || { c: r.c, n: 0, gift: 0, shotmaker: 0 }; x.n += r.first; x[a] += r.first; }); });
+    var rows = Object.keys(by).map(function (k) { return by[k]; }).filter(function (r) { return r.n > 0; }).sort(function (a, b) { return b.n - a.n; });
+    var one = apps.length === 1, c = one ? APPS[apps[0]].c : "var(--neutral)";
+    if (!rows.length) return sec("where", "Where they download", "", none("Countries appear here with the first day of downloads."), "Countries come from Apple's daily sales reports.");
+    var t = sum(rows, "n"), top = rows[0];
+    return sec("where", "Where they download", (/^(GB|US|NL|AE|PH|CZ)$/.test(top.c) ? "The " : "") + country(top.c) + " brings " + pct(top.n / t) + " of downloads. They come from " + (rows.length === 1 ? "one country." : num(rows.length) + " countries."),
+      chart(map(rows, c), "Map of downloads by country") + hbars(rows.slice(0, 5).map(function (r) {
+        return { l: country(r.c), n: r.n, s: pct(r.n / t), parts: one ? [{ n: r.n, c: c }] : [{ n: r.gift, c: "var(--gift)" }, { n: r.shotmaker, c: "var(--shot)" }] };
+      }), num),
+      "First downloads by App Store country in the period chosen above. The larger the circle, the more downloads.",
+      { h: one ? ["Country", "Downloads"] : ["Country", "Gift", "Shotmaker"], r: rows.map(function (r) { return one ? [country(r.c), num(r.n)] : [country(r.c), num(r.gift), num(r.shotmaker)]; }) });
+  }
+  function productsSec(app) {
+    var w = win(app), rows = (w && w.products || []).filter(function (r) { return r.proceeds > 0; }).sort(function (a, b) { return b.proceeds - a.proceeds; });
+    if (!rows.length) return sec("prod", "What they buy", "", none("Products appear here with the first purchase."), "Paid products come from Apple's daily sales reports.");
+    var t = sum(rows, "proceeds");
+    return sec("prod", "What they buy", rows[0].name + " earns " + pct(rows[0].proceeds / t) + " of proceeds.",
+      hbars(rows.slice(0, 6).map(function (r) { return { l: r.name, n: r.proceeds, s: num(r.units) + " sold", c: APPS[app].c }; }), gbp),
+      "Your share of each product's sales after Apple's commission, in the period chosen above.",
+      { h: ["Product", "Sold", "Proceeds"], r: rows.map(function (r) { return [r.name, num(r.units), gbp(r.proceeds)]; }) });
+  }
+  function whenSec(app, grid, title, noun, about) {
+    if (!grid || !grid.length) return "";
+    var best = { v: 0 }, t = 0, wk = 0;
+    grid.forEach(function (r, d) { r.forEach(function (v, h) { t += v; if (d > 4) wk += v; if (v > best.v) best = { v: v, d: d, h: h }; }); });
+    if (t < 20) return sec("when", title, "", none("The pattern of the week appears here after about 20 " + noun + "."), about);
+    var hh = function (h) { return (h < 10 ? "0" : "") + h % 24 + ":00"; };
+    return sec("when", title, "The busiest hour is " + FULLDAYS[best.d] + " from " + hh(best.h) + ". The weekend holds " + pct(wk / t) + " of " + noun + ".",
+      chart(heat(grid, APPS[app].c), title), about,
+      { h: ["Day", noun.charAt(0).toUpperCase() + noun.slice(1), "Busiest hour"], r: grid.map(function (r, d) { var m = r.indexOf(Math.max.apply(null, r)); return [FULLDAYS[d], num(r.reduce(function (a, b) { return a + b; }, 0)), hh(m)]; }) });
+  }
+  function rating(store) {
+    var n = 0, t = 0;
+    (store && store.storefronts || []).forEach(function (f) { if (f.ratings_count) { n += f.ratings_count; t += f.ratings_count * f.rating; } });
+    return n ? { v: t / n, n: n } : null;
+  }
+  function ratingSec(store) {
+    var about = "The public star rating in the United Kingdom and United States stores, with the newest written reviews from every country.";
+    if (!store || store.ok === false) return sec("rate", "Ratings and reviews", "", none("The App Store could not be read just now."), about);
+    var r = rating(store), revs = store.reviews || [];
+    if (!r && !revs.length) return sec("rate", "Ratings and reviews", "", none("The first ratings will appear here. Apple shows a rating once a few people have left one."), about);
+    var h = r ? '<div class="rate"><div class="v fig">' + r.v.toFixed(1) + "</div><div>" + stars(r.v) + '<div class="find">' + num(r.n) + (r.n === 1 ? " rating" : " ratings") + "</div></div></div>" +
+      stats(store.storefronts.map(function (f) { return [f.ratings_count ? Number(f.rating).toFixed(1) : "–", country(f.country)]; })) : "";
+    h += revs.slice(0, 3).map(function (v) {
+      return '<div class="rev">' + stars(v.rating || 0) + "<strong>" + esc(v.title) + "</strong><p>" + esc(v.body) + '</p><div class="by">' + esc(v.nickname) + " in " + esc(country(v.territory)) + "</div></div>";
     }).join("");
+    return sec("rate", "Ratings and reviews", "", h, about);
   }
 
-  function workPageHtml(s) {
-    if (!s.ok) return section("Work", failed(s), "work");
-    if (!s.connected) return section("Work", missing("GitHub not connected", "GITHUB_TOKEN"), "work");
-    var st = s.by_stage || {}, c = s.by_category || {}, sev = s.by_severity || {};
-    var html = '<div class="tiles">' +
-      tile(num(s.open), "Open", s.open, "num") +
-      tile("+" + num(s.created_7d), "New · 7d") +
-      tile(num(s.closed_7d), "Closed · 7d") + "</div>";
+  // ---- work waiting on Graeme ----------------------------------------------
+  var workOf = function (a) { var w = a === "gift" ? D.work : (D.shotmaker || {}).work; return ok(w) ? w : null; };
+  var storeOf = function (a) { return a === "gift" ? D.appstore : (D.shotmaker || {}).appstore; };
+  var stage = function (a, s) { var w = workOf(a); return w && w.by_stage ? w.by_stage[s] || 0 : 0; };
+  var waiting = function (a) { return stage(a, "review") + stage(a, "planned"); };
+  function waitingList() {
+    var out = [];
+    KEYS.forEach(function (a) { var w = workOf(a); (w && w.issues || []).forEach(function (i) { if (i.stage === "review" || i.stage === "planned") out.push({ a: a, n: i.number, t: i.title, s: i.stage, age: i.age_days }); }); });
+    return out.sort(function (x, y) { return y.age - x.age; });
+  }
+  function alerts() {
+    var out = [], h = D.health, ai = D.ai;
+    if (ok(h)) (h.alerts || []).forEach(function (t) { out.push({ v: "!", b: t, s: "Gift Planner server", go: "gift" }); });
+    var cr = ai && ai.actuals && ai.actuals.credits, burn = ai && ai.actuals && ai.actuals.cost_30d ? ai.actuals.cost_30d / 30 : 0;
+    if (cr && burn && cr.remaining / burn < 30) out.push({ v: num(Math.max(0, cr.remaining / burn)), b: "Days of AI credit left", s: "Gift Planner", go: "gift" });
+    var sv = (D.shotmaker || {}).server;
+    if (ok(sv) && sv.rounds && sv.rounds.rejected30d) out.push({ v: num(sv.rounds.rejected30d), b: "Rounds rejected by the check", s: "Shotmaker in 30 days", go: "shotmaker" });
+    KEYS.forEach(function (a) { (storeOf(a) && storeOf(a).versions || []).forEach(function (v) { if (/REJECTED|PENDING_DEVELOPER/.test(v.state || "")) out.push({ v: v.version, b: stateName(v.state), s: APPS[a].name + " on the App Store", go: a }); }); });
+    return out;
+  }
+  function actRow(r) {
+    return "<button " + (r.go ? 'data-go="' + r.go + '"' : 'data-filt="' + r.f + '"') + '><span class="v fig">' + esc(r.v) + '</span><span class="w"><b>' + esc(r.b) + "</b><span>" + esc(r.s) + "</span></span>" + I.chev + "</button>";
+  }
 
-    // Pipeline: how open work is distributed across the workflow stages.
-    var stages = ["ready", "planned", "approved", "review", "changes-needed", "none"];
-    var counts = stages.map(function (k) { return k === "none" ? (s.unstaged || 0) : (st[k] || 0); });
-    var total = counts.reduce(function (a, b) { return a + b; }, 0) || 1;
-    var bar = '<div class="split" style="height:8px">' + stages.map(function (k, i) {
-      if (!counts[i]) return "";
-      return '<i style="width:' + (counts[i] / total * 100) + "%;background:" + STAGE_META[k].c + '"></i>';
+  // ---- cover ---------------------------------------------------------------
+  var STATES = { READY_FOR_SALE: "Live", READY_FOR_DISTRIBUTION: "Live", PENDING_DEVELOPER_RELEASE: "Ready to release", WAITING_FOR_REVIEW: "Waiting for review", IN_REVIEW: "In review", PREPARE_FOR_SUBMISSION: "Being prepared", REJECTED: "Rejected", METADATA_REJECTED: "Rejected", DEVELOPER_REJECTED: "Withdrawn", PROCESSING_FOR_APP_STORE: "Processing", PENDING_APPLE_RELEASE: "Waiting for Apple", REPLACED_WITH_NEW_VERSION: "Replaced" };
+  var stateName = function (s) { return STATES[s] || String(s || "").toLowerCase().replace(/_/g, " "); };
+  var topBar = function (left) {
+    var s = sales(), date = '<div class="asof">' + (s ? "Sales to<b>" + dayLong(s.as_of) + "</b>" : "Updated<b>" + new Date(D.generated_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + "</b>") + "</div>";
+    return '<div class="top"><div>' + (left || date) + '</div><div class="right">' + (left ? date : "") + '<button class="ref" id="refresh" aria-label="Refresh">' + I.ref + "</button></div></div>";
+  };
+  var scrub = { days: [] };
+  function panel(id, apps, ms) {
+    var live = ms.filter(function (m) { return apps.some(function (a) { return windowOf(a, m, period, 0).has; }); });
+    if (live.length && live.indexOf(metric[id]) < 0) metric[id] = live[0];
+    var m = metric[id], h = '<div class="period" role="group" aria-label="Period">' + [7, 30, 90].map(function (n) {
+      return '<button data-period="' + n + '" aria-pressed="' + (n === period) + '">' + n + " days</button>";
     }).join("") + "</div>";
-    var legend = '<div class="chips">' + stages.map(function (k, i) {
-      if (!counts[i]) return "";
-      return '<span class="chip"><span style="color:' + STAGE_META[k].c + '">●</span> ' +
-        esc(STAGE_META[k].l) + " " + num(counts[i]) + "</span>";
+    h += '<div class="mets' + (ms.length > 3 ? " m4" : "") + '" role="group" aria-label="Figure shown">' + ms.map(function (k) {
+      var t = null; apps.forEach(function (a) { var w = windowOf(a, k, period, 0); if (w.total != null) t = (t || 0) + w.total; });
+      return '<button data-metric="' + k + '" aria-pressed="' + (k === m) + '"><span class="l">' + METRICS[k].l + '</span><span class="v fig">' + METRICS[k].f(t) + "</span>" + (t == null ? "" : deltaHtml(changeAll(apps, k)) || '<span class="delta flat">' + (isNew(apps[apps.length - 1]) ? "New" : "") + "</span>") + "</button>";
     }).join("") + "</div>";
-    var pipeline = bar + legend +
-      '<div class="chips">' +
-      '<span class="chip' + (sev.critical ? " bad" : "") + '">' + num(sev.critical || 0) + " critical</span>" +
-      '<span class="chip' + (sev.high ? " warn" : "") + '">' + num(sev.high || 0) + " high</span>" +
-      '<span class="chip">' + num(sev.medium || 0) + " medium</span>" +
-      '<span class="chip">' + num(sev.low || 0) + " low</span>" +
-      '<span class="chip">' + num(s.testflight || 0) + " from TestFlight</span></div>" +
-      '<div class="grid2">' +
-      kv(s.oldest_open_days != null ? num(s.oldest_open_days) + "d" : "—", "oldest open") +
-      kv(num(s.testflight), "testflight-sourced") + "</div>";
-    html += section("Pipeline", pipeline, "work");
-
-    var seg = '<div class="seg">' + CATS.map(function (cat) {
-      var n = cat.k === "all" ? s.open : (c[cat.k] || 0);
-      return '<button data-cat="' + cat.k + '"' + (workFilter === cat.k ? ' class="on"' : "") + ">" +
-        cat.l + " " + num(n) + "</button>";
-    }).join("") + "</div>";
-    html += section("All open issues",
-      seg + '<div class="list" id="worklist">' + workListHtml(s) + "</div>" +
-      '<div class="note">Tap an issue to open it on GitHub. Sorted by latest activity.</div>',
-      "categories");
-    return html;
+    if (!live.length) return h + '<p class="none" style="padding-bottom:26px">' + esc(salesNote()) + "</p>";
+    scrub = {};
+    var draw = dayColumns(apps, m, scrub);
+    scrub.apps = apps; scrub.m = m;
+    sheets.main = { t: METRICS[m].l, b: METRICS[m].b, table: { h: ["Day"].concat(apps.map(function (a) { return APPS[a].name; })), r: scrub.days.slice().reverse().map(function (d) { return [dayLong(d.d)].concat(d.vs.map(METRICS[m].f)); }) } };
+    return h + '<div class="read" id="read"></div><div class="mainchart" id="mainchart">' + chart(draw, METRICS[m].l + " by day") + "</div>";
+  }
+  function readout(i) {
+    var el = $("read"); if (!el || !scrub.days) return;
+    var f = METRICS[scrub.m].f, all = i == null, d = all ? null : scrub.days[i];
+    var tot = scrub.apps.map(function (a, k) { return all ? windowOf(a, scrub.m, period, 0).total : d.vs[k]; });
+    var ch = all ? changeAll(scrub.apps, scrub.m) : null;
+    el.innerHTML = '<span class="when">' + (all ? dayShort(scrub.days[0].d) + " to " + dayShort(scrub.days[scrub.days.length - 1].d) : dayLong(d.d)) + '<button data-sheet="main" aria-label="About this figure">' + I.info + '</button></span><span class="keys">' +
+      scrub.apps.map(function (a, k) { return '<span><i class="sw" style="background:' + APPS[a].c + '"></i>' + APPS[a].name + "<b>" + f(tot[k]) + "</b></span>"; }).join("") +
+      (ch ? '<span><svg width="16" height="8" style="display:inline-block;margin-right:6px;vertical-align:1px"><line x1="0" x2="16" y1="4" y2="4" stroke="var(--sec)" stroke-width="1.500" stroke-dasharray="6 4"/></svg>Daily average before<b>' + f(ch.prev / period) + "</b></span>" : "") + "</span>";
+    Array.prototype.forEach.call(document.querySelectorAll("#mainchart .col"), function (c, k) { c.style.opacity = all || k === i ? 1 : .38; });
+  }
+  function bindScrub() {
+    var el = $("mainchart"); if (!el) return;
+    readout(null);
+    var at = function (e) {
+      var x = e.clientX - el.getBoundingClientRect().left, i = Math.floor(x / scrub.slot);
+      readout(Math.max(0, Math.min(scrub.n - 1, i)));
+    };
+    el.addEventListener("pointermove", at); el.addEventListener("pointerdown", at);
+    ["pointerleave", "pointercancel"].forEach(function (n) { el.addEventListener(n, function () { readout(null); }); });
   }
 
-  // ---- shotmaker -----------------------------------------------------------
+  // ---- pages ---------------------------------------------------------------
+  function home() {
+    var h = '<header class="cover"><div class="in">' + topBar('<div class="word">toayen</div>') + panel("home", KEYS, ["proceeds", "first", "purchases"]) + "</div></header><div class=secs>";
+    var rows = [];
+    KEYS.forEach(function (a) { ["proceeds", "first", "purchases", a === "gift" ? "gifts" : "rounds"].forEach(function (m) { var c = change(a, m); if (c) rows.push({ app: a, l: APPS[a].name + " " + METRICS[m].l.toLowerCase(), p: c.p, c: c, m: m }); }); });
+    rows.sort(function (x, y) { return Math.abs(y.p) - Math.abs(x.p); });
+    if (rows.length) {
+      var up = rows.filter(function (r) { return r.p > .005; }).length;
+      h += sec("moved", "What moved", rows.length === 1 ? "One figure can be compared with the " + period + " days before so far." : up + " of " + rows.length + " figures are up on the " + period + " days before.", chart(moved(rows), "Change on the period before"),
+        "Each figure in the period chosen above against the same number of days before it, the biggest change first.",
+        { h: ["Figure", "Before", "Now"], r: rows.map(function (r) { return [r.l, METRICS[r.m].f(r.c.prev), METRICS[r.m].f(r.c.cur)]; }) });
+    }
+    var tot = function (a, m) { return windowOf(a, m, period, 0).total; };
+    var rt = KEYS.map(function (a) { return rating(storeOf(a)); });
+    h += sec("apps", "App against app", "", butterfly([
+      { l: "Downloads", g: tot("gift", "first"), s: tot("shotmaker", "first"), f: num },
+      { l: "Proceeds", g: tot("gift", "proceeds"), s: tot("shotmaker", "proceeds"), f: gbp },
+      { l: "Proceeds per download", g: per(tot("gift", "proceeds"), tot("gift", "first")), s: per(tot("shotmaker", "proceeds"), tot("shotmaker", "first")), f: gbp },
+      { l: "Paying now", g: paying("gift"), s: paying("shotmaker"), f: num },
+      { l: "Rating out of 5", g: rt[0] && rt[0].v, s: rt[1] && rt[1].v, max: 5, f: function (v) { return v.toFixed(1); } }
+    ]), "The two apps on the same measures in the period chosen above. Paying now counts active subscriptions. Tap an app's name to open its page.");
+    var ai = D.ai && D.ai.ok !== false && D.ai.last30 ? D.ai.last30.cost_gbp : null, g30 = null, s30 = null, keep = period;
+    if (ai != null) {
+      period = 30; g30 = tot("gift", "proceeds"); s30 = tot("shotmaker", "proceeds"); period = keep;
+      if (g30 != null || s30 != null) {
+        var left = (g30 || 0) + (s30 || 0) - ai;
+        h += sec("money", "Money in and money out", left >= 0 ? "The apps kept " + gbp(left) + " in the last 30 days after paying for AI." : "AI cost " + gbp(-left) + " more than the apps earned in the last 30 days.",
+          chart(waterfall([{ l: "Gift Planner proceeds", v: g30 || 0, c: "var(--gift)" }, { l: "Shotmaker proceeds", v: s30 || 0, c: "var(--shot)" }, { l: "AI running cost", v: -ai, c: "var(--sec)" }, { l: "Left over", v: left, total: true, c: "var(--neutral)" }]), "Proceeds less AI cost"),
+          "Always the last 30 days. AI cost is what the Gift Planner's suggestions cost to run, in pounds. Hosting, Apple's yearly fee and other bills are not included.");
+      }
+    }
+    h += whereSec(KEYS);
+    var acts = [
+      { v: num(stage("gift", "review") + stage("shotmaker", "review")), b: "Fixes to test", s: "Built and waiting for you to try", f: "review" },
+      { v: num(stage("gift", "planned") + stage("shotmaker", "planned")), b: "Plans to approve", s: "Nothing is built until you say yes", f: "planned" }
+    ].concat(alerts());
+    return h + sec("wait", "Waiting on you", "", '<div class="acts">' + acts.map(actRow).join("") + "</div>", "Everything in both apps that cannot move until you do something.") + "</div>";
+  }
+  var per = function (a, b) { return a != null && b ? a / b : null; };
+  function paying(a) {
+    var s = sales(), v = s && s.apps[a] ? s.apps[a].paying : null;
+    if (v != null) return v;
+    return a === "gift" && ok(D.users) ? D.users.premium_active : null;
+  }
+  function appCover(a, plate, ms) {
+    var st = storeOf(a) || {}, r = rating(st), f = (st.versions || []).filter(function (v) { return v.state !== "REPLACED_WITH_NEW_VERSION"; }).slice(0, 2).reverse().map(function (v) { return "<span>" + esc(stateName(v.state)) + "<b>" + esc(v.version) + "</b></span>"; });
+    if (r) f.push("<span>Rating<b>" + r.v.toFixed(1) + "</b></span>");
+    return '<header class="cover appcover">' + plate + '<div class="in">' + topBar("") + '<div class="ident"><img src="' + APPS[a].icon + '" alt=""><div><h1>' + APPS[a].name + '</h1><div class="facts">' + f.join("") + "</div></div></div>" + panel(a, [a], ms) + "</div></header><div class=secs>";
+  }
+  function allFirst(a) { return whole(a) ? sum(sales().apps[a].days, "first") : null; }
 
-  function smCourse(id) { return SM_COURSES[id] || id; }
-
-  function smHeroHtml(s) {
-    var sv = s.server, w = s.work;
-    var so = sv && sv.ok && sv.connected, wo = w && w.ok && w.connected;
-    return '<div class="tiles">' +
-      tile(so ? num(sv.players.total) : "—", "Players", so ? sv.players.total : null, "num") +
-      tile(so ? num(sv.players.seen7d) : "—", "Seen · 7 days", so ? sv.players.seen7d : null, "num") +
-      tile(so ? num(sv.rounds.last7d) : "—", "Rounds · 7 days", so ? sv.rounds.last7d : null, "num") +
-      "</div>";
+  function shotmaker() {
+    var sm = D.shotmaker || {}, sv = ok(sm.server) ? sm.server : null, rd = sv && sv.rounds || {}, cs = (rd.byCourse30d || []).filter(function (c) { return c.n; });
+    var lead = cs.length && COURSES[cs[0].course] && COURSES[cs[0].course][1] || "dunmarra-links";
+    var h = appCover("shotmaker", '<div class="plate" style="background-image:url(' + IMG + "shotmaker/img/course-" + lead + '.jpg)"></div>', ["first", "proceeds", "purchases", "rounds"]);
+    if (!sv) h += sec("play", "Players", "", none("Players and rounds start here once Shotmaker's own server is connected."), "Players and rounds come from Shotmaker's own server.");
+    else {
+      var fn = sv.funnel || { signedIn: sv.players.total }, dl = allFirst("shotmaker"), p = paying("shotmaker");
+      if (dl || fn.signedIn) h += sec("fun", "From download to the Club", dl && fn.played != null ? pct(fn.played / dl) + " of the people who downloaded Shotmaker have finished a round online." : "",
+        funnel([{ l: "Downloaded", n: dl }, { l: "Signed in with Game Center", n: fn.signedIn, step: "signed in" }, { l: "Finished a round", n: fn.played, step: "finished a round" }, { l: "In the Club now", n: p, step: "are in the Club" }], "var(--shot)"),
+        "Everyone so far, not only the period chosen above. A player who never goes online is counted as a download only. Your own accounts are left out.");
+      else h += sec("fun", "From download to the Club", "", none("The first players will appear here."), "");
+      if (cs.length) {
+        var t = sum(cs, "n"), club = 0, mx = cs[0].n;
+        cs.forEach(function (c) { if ((COURSES[c.course] || [])[2] === "Club") club += c.n; });
+        h += sec("course", "Courses played", club ? "Club courses hold " + pct(club / t) + " of rounds in the last 30 days." : "Every round in the last 30 days was on a free course.", '<div class="courses">' + cs.map(function (c) {
+          var k = COURSES[c.course] || [c.course, "", ""];
+          return '<div class="course"><div class="t"><span>' + esc(k[0]) + "<em>" + k[2] + "</em></span><b>" + num(c.n) + '</b></div><div class="p" style="width:' + (c.n / mx * 100).toFixed(1) + "%;background-color:var(--shot)" + (k[1] ? ";background-image:url(" + IMG + "shotmaker/img/course-" + k[1] + ".jpg)" : "") + '"></div></div>';
+        }).join("") + "</div>", "Rounds sent to the server in the last 30 days. Larchmere and Dunmarra Links are free. The rest need the Club or a one-off purchase.");
+      }
+      h += whenSec("shotmaker", rd.byHour, "When they play", "rounds", "Rounds finished in each hour of the week over the last 30 days, in London time. The darker the square, the more rounds. It is a good guide to when to send an announcement.");
+      var kd = rd.byKind || {}, kr = [["Handicap", kd.handicap], ["Daily challenge", kd.challenge], ["Match", kd.match], ["Tournament", kd.tournament]].map(function (x) { return { l: x[0], n: x[1] || 0, c: "var(--shot)" }; }).sort(function (x, y) { return y.n - x.n; });
+      var ex = [[num(sv.players.seen7d), "Players seen in 7 days"], [num((sv.matches || {}).open), "Matches open now"], [sv.tournament ? num(sv.tournament.entries) : "–", "In this week's tournament"]];
+      var k7 = sv.players.kept7;
+      if (k7 && k7.joined) ex.push([pct(k7.back / k7.joined), "Back a week after joining"]);
+      h += sec("kind", "What they play", kr[0].n ? kr[0].l + " rounds lead with " + pct(kr[0].n / (sum(kr, "n") || 1)) + " of all rounds." : "", (kr[0].n ? hbars(kr, num) : none("The first finished round will appear here.")) + stats(ex), "Every round sent since release, by kind. Practice rounds are never sent.");
+    }
+    return h + productsSec("shotmaker") + whereSec(["shotmaker"]) + ratingSec(sm.appstore) + issuesSec("shotmaker") + "</div>";
+  }
+  function issuesSec(a) {
+    var w = workOf(a); if (!w) return "";
+    return sec("iss", "Work in hand", w.closed_7d != null && w.created_7d != null ? num(w.closed_7d) + " closed and " + num(w.created_7d) + " opened in the last 7 days." : "", stats([[num(waiting(a)), "Waiting on you"], [num(stage(a, "approved") + stage(a, "changes-needed")), "Being built"], [num(w.open), "Open in all"]]) +
+      '<div class="acts"><button data-go="actions" data-with="' + a + '"><span class="v fig">' + num(waiting(a)) + '</span><span class="w"><b>See what is waiting</b><span>Oldest first</span></span>' + I.chev + "</button></div>", "Issues on GitHub for this app.");
   }
 
-  function smPlayersHtml(sv) {
-    if (!sv.ok) return section("Players", failed(sv), "sm_players");
-    if (!sv.connected) return section("Players", missing("Shotmaker's server not connected", "SHOTMAKER_STATS_KEY"), "sm_players");
-    var p = sv.players;
-    var inner = '<div class="big">' + num(p.total) + "<small>signed in with Game Center</small></div>" +
-      '<div class="grid3" style="margin-top:6px">' +
-      kv(num(p.new7d), "new · 7 days") + kv(num(p.new30d), "new · 30 days") + kv(num(p.seen1d), "seen · 24 hours") + "</div>" +
-      '<div class="grid3">' +
-      kv(num(p.seen7d), "seen · 7 days") + kv(num(p.seen30d), "seen · 30 days") + kv("", "") + "</div>";
-    if (sv.builds30d && sv.builds30d.length) {
-      inner += '<div class="list">' + bars(sv.builds30d.map(function (b) {
-        return { l: "build " + b.build, n: b.players };
-      })) + "</div>";
+  function gift() {
+    var h = appCover("gift", '<div class="gplate"><img src="' + IMG + 'assets/shots/gift-ideas.jpg" alt=""><img src="' + IMG + 'assets/shots/home.jpg" alt=""></div>', ["first", "proceeds", "purchases", "gifts"]);
+    var u = ok(D.users) ? D.users : null, ac = ok(D.activity) ? D.activity : null, ai = ok(D.ai) ? D.ai : null, dl = allFirst("gift");
+    if (u) h += sec("fun", "From download to Premium", u.total ? pct(u.premium_active / u.total) + " of people with an account pay for Premium." : "", funnel([{ l: "Downloaded in 180 days", n: dl }, { l: "Made an account", n: u.total, step: "made an account" }, { l: "Premium now", n: u.premium_active, step: "pay for Premium" }], "var(--gift)") +
+      stats([["+" + num(u.new_30d), "New accounts in 30 days"], [num(u.premium_lapsed), "Premium lapsed"], [num(u.devices), "Phones that take notifications"]]),
+      "An account is optional, so some people use the app without one. Your own test accounts are left out" + (u.test ? ": " + num(u.test.users) + " are hidden." : "."));
+    var rv = ok(D.revenue) && D.revenue.est_mrr != null ? D.revenue : null, usd2 = function (v) { return "$" + (v >= 100 ? num(v) : Number(v || 0).toFixed(2)); };
+    if (rv) h += sec("subs", "Subscriptions", rv.active_annual + rv.active_monthly ? pct(rv.active_annual / (rv.active_annual + rv.active_monthly)) + " of subscribers pay by the year." : "", hbars([{ l: "Paying monthly", n: rv.active_monthly, c: "var(--gift)" }, { l: "Paying yearly", n: rv.active_annual, c: "var(--gift)" }], num) +
+      stats([[usd2(rv.est_mrr), "Worth each month"], [usd2(rv.est_gross_month), "Sold this month"], [usd2(rv.est_gross_ever), "Sold since release"]]),
+      "Counted as it happens from the app's own records, so it runs a day ahead of Apple's reports. The amounts are at the dollar list price before Apple's commission. Test purchases are left out.");
+    if (ac) {
+      var b = ac.by_type || {};
+      h += sec("giving", "From idea to given", b.gift_added ? pct((b.gift_purchased || 0) / b.gift_added) + " of the gifts added have been bought." : "", b.gift_added ? funnel([{ l: "Gifts added", n: b.gift_added }, { l: "Bought", n: b.gift_purchased, step: "were bought" }, { l: "Given", n: b.gift_given, step: "were given" }], "var(--gift)") : none("The first gifts will appear here."),
+        "Every gift since release, on every device. No names or details are collected, only counts.");
+      h += whenSec("gift", ac.byHour, "When they plan", "events", "Gifts added, bought and given in each hour of the week over the last 30 days, in London time. The darker the square, the busier the hour.");
     }
-    return section("Players", inner, "sm_players");
+    if (ai) {
+      var cr = ai.actuals && ai.actuals.credits, burn = ai.actuals && ai.actuals.cost_30d ? ai.actuals.cost_30d / 30 : null, days = cr && burn ? Math.max(0, cr.remaining / burn) : null, l = ai.last30 || {};
+      var usd = function (v) { return v == null ? "–" : "$" + (v >= 100 ? Math.round(v) : Number(v).toFixed(2)); };
+      h += sec("ai", "AI running cost", days != null ? "The credit left covers about " + num(days) + " more days at this pace." : "",
+        (cr ? '<div class="meter" role="img" aria-label="Credit left"><i style="width:' + Math.max(0, Math.min(100, cr.remaining / cr.baseline * 100)).toFixed(1) + "%;background:" + (days != null && days < 14 ? "var(--bad)" : days < 30 ? "var(--warn)" : "var(--gift)") + '"></i></div>' : "") +
+        stats([[cr ? usd(cr.remaining) : "–", cr ? "Credit left of " + usd(cr.baseline) : "Credit left"], [usd(ai.actuals && ai.actuals.connected ? ai.actuals.cost_30d : sum(l.cost_by_day, "v")), "Spent in 30 days"], [num(l.requests), "Requests in 30 days"], [pct(l.requests ? l.errors / l.requests : 0), "Requests that failed"], [l.avg_ms != null ? (l.avg_ms / 1000).toFixed(1) + "s" : "–", "Average wait"], [num(ai.month && ai.month.suggestions), "Suggestions this month"]]),
+        "Anthropic bills in dollars. The credit left is worked out from the last balance you recorded less everything billed since, so it drifts after a top-up until the balance is recorded again.");
+    }
+    h += productsSec("gift") + whereSec(["gift"]) + ratingSec(D.appstore);
+    var he = ok(D.health) ? D.health : null;
+    if (he) h += sec("health", "Server", he.alerts && he.alerts.length ? he.alerts[0] + "." : "The database has room to grow.", '<div class="meter" role="img" aria-label="Database used"><i style="width:' + Math.min(100, he.db_percent_of_plan) + "%;background:" + (he.db_percent_of_plan >= 70 ? "var(--bad)" : he.db_percent_of_plan >= 40 ? "var(--warn)" : "var(--gift)") + '"></i></div>' +
+      stats([[he.db_percent_of_plan + "%", "Of the database used"], [num(he.throttled_now), "Callers being slowed down"]]), "How much of the Supabase plan's database is in use. At 70% it is time to upgrade the plan.");
+    return h + issuesSec("gift") + "</div>";
   }
 
-  function smRoundsHtml(sv) {
-    if (!sv.ok || !sv.connected) return "";
-    var r = sv.rounds, k = r.byKind || {};
-    var inner = '<div class="big">' + num(r.last7d) + "<small>rounds · 7 days</small></div>" +
-      spark((r.perDay14d || []).map(function (d) { return { day: d.day, v: d.n }; }), "var(--good)") +
-      '<div class="grid3" style="margin-top:6px">' +
-      kv(num(k.handicap), "handicap") + kv(num(k.challenge), "daily challenge") + kv(num(k.match), "match") + "</div>" +
-      '<div class="grid3">' +
-      kv(num(k.tournament), "tournament") + kv(num(r.total), "rounds · ever") +
-      kv(num(r.rejected30d), "rejected · 30 days", r.rejected30d ? "bad" : "") + "</div>";
-    if (r.byCourse30d && r.byCourse30d.length) {
-      inner += '<div class="list">' + bars(r.byCourse30d.map(function (c) {
-        return { l: smCourse(c.course), n: c.n };
-      })) + "</div>";
-    }
-    inner += '<div class="note">Rounds sent in the last 30 days, by course.</div>';
-    return section("Rounds", inner, "sm_rounds");
+  function actions() {
+    var t = waiting("gift") + waiting("shotmaker"), list = waitingList(), al = alerts();
+    var h = '<header class="cover acover"><div class="in">' + topBar('<div class="word">toayen</div>') + '<div class="huge fig">' + num(t) + '</div><div class="cap">waiting on you</div></div></header><div class=secs>';
+    var bk = [["Under 1 wk", 0, 7], ["1 to 2 wk", 7, 14], ["2 to 4 wk", 14, 28], ["Over 4 wk", 28, 1e9]].map(function (b) { return { l: b[0], gift: list.filter(function (i) { return i.a === "gift" && i.age >= b[1] && i.age < b[2]; }).length, shotmaker: list.filter(function (i) { return i.a === "shotmaker" && i.age >= b[1] && i.age < b[2]; }).length }; });
+    if (al.length) h += sec("al", "Look at these first", "", '<div class="acts">' + al.map(actRow).join("") + "</div>", "");
+    if (list.length) h += sec("age", "How long they have waited", "The oldest has been open for " + num(list[0].age) + " days.", chart(bands(bk), "Waiting work by age") + '<div class="keys" style="margin-top:10px;font-size:13.5px;color:var(--sec)">' + KEYS.map(function (a) { return '<span><i class="sw" style="background:' + APPS[a].c + '"></i>' + APPS[a].name + "</span>"; }).join("") + "</div>", "Age is counted from the day the issue was opened.");
+    h += sec("pipe", "Where the work stands", "", butterfly([["To plan", "ready"], ["Plans to approve", "planned"], ["Being built", "approved"], ["Fixes to test", "review"], ["Sent back", "changes-needed"]].map(function (s, _, all) {
+      var mx = 1; all.forEach(function (x) { KEYS.forEach(function (a) { mx = Math.max(mx, stage(a, x[1])); }); });
+      return { l: s[0], g: stage("gift", s[1]), s: stage("shotmaker", s[1]), f: num, max: mx };
+    })), "Every open issue in both apps by the stage it has reached. Plans to approve and fixes to test are yours.");
+    h += sec("list", "The list", "", '<div id="list">' + listHtml(list) + "</div>", "Oldest first. Tap one to open it on GitHub.");
+    return h + "</div>";
   }
-
-  function smPlayHtml(sv) {
-    if (!sv.ok || !sv.connected) return "";
-    var m = sv.matches || {}, t = sv.tournament;
-    var inner = '<div class="grid3">' +
-      kv(num(m.open), "open matches") + kv(num(m.total), "matches · kept") +
-      kv(t ? num(t.entries) : "—", "tournament entries") + "</div>";
-    inner += '<div class="note">' + (t ? "This week's tournament is on " + esc(smCourse(t.course)) + "."
-      : "No tournament is under way.") + "</div>";
-    return section("Matches and tournaments", inner, "sm_play");
-  }
-
-  function smAppStoreHtml(s) {
-    if (!s.ok) return section("App Store", failed(s), "sm_appstore");
-    var inner = "";
-    var vs = s.versions || [];
-    if (vs.length) {
-      inner += '<div class="list">' + vs.map(function (v) {
-        var live = v.state === "READY_FOR_SALE";
-        return '<div class="item"><span class="dot" style="background:' + (live ? "var(--good)" : "var(--warn)") +
-          '"></span><span class="ti">Version ' + esc(v.version || "") + '</span><span class="tag">' +
-          esc(stateLabel(v.state)) + "</span></div>";
-      }).join("") + "</div>";
-    } else if (!s.connected) {
-      inner += missing("App Store status not connected", "ASC_PRIVATE_KEY");
-    }
-    if (s.storefronts && s.storefronts.length) {
-      inner += '<div class="grid2">' + s.storefronts.map(function (f) {
-        var r = f.rating != null && f.ratings_count ? Number(f.rating).toFixed(1) + " ★" : "—";
-        return kv(r, f.country + " · " + num(f.ratings_count) + " ratings");
-      }).join("") + "</div>";
-    }
-    if (s.reviews && s.reviews.length) {
-      inner += '<div class="list">' + s.reviews.slice(0, 5).map(function (r) {
-        var stars = "";
-        for (var i = 0; i < (r.rating || 0); i++) stars += "★";
-        return '<div class="item" style="display:block"><span class="stars">' + stars +
-          '</span> <b style="font-size:13px">' + esc(r.title || "") + "</b>" +
-          '<div class="muted" style="font-size:12.5px;margin-top:2px">' + esc(r.body || "") +
-          '</div><div class="tag" style="margin-top:3px">' + esc(r.nickname || "") + " · " +
-          esc(r.territory || "") + "</div></div>";
-      }).join("") + "</div>";
-    } else if (s.connected) {
-      inner += '<div class="note">No customer reviews yet.</div>';
-    }
-    inner += '<div class="note">Downloads and Club sales need App Store Connect sales reports (a key with the Sales role); not connected yet.</div>';
-    return section("App Store", inner, "sm_appstore");
-  }
-
-  function smWorkHtml(s) {
-    if (!s.ok) return section("Issues", failed(s), "sm_work");
-    if (!s.connected) return section("Issues", missing("GitHub not connected", "GITHUB_TOKEN"), "sm_work");
-    var c = s.by_category || {}, st = s.by_stage || {};
-    var inner = '<div class="big">' + num(s.open) + "<small>open issues</small></div>" +
-      '<div class="chips">' +
-      '<span class="chip">' + num(st.review || 0) + " to test</span>" +
-      '<span class="chip">' + num(st["changes-needed"] || 0) + " changes needed</span>" +
-      '<span class="chip">' + num(st.planned || 0) + " plans to approve</span>" +
-      '<span class="chip">' + num(c.bug || 0) + " bugs</span></div>";
-    var yours = (s.issues || []).filter(function (i) {
-      return i.stage === "review" || i.stage === "changes-needed" || i.stage === "planned";
-    }).slice(0, 12);
-    if (yours.length) {
-      inner += '<div class="list">' + yours.map(function (i) {
-        var sm = STAGE_META[i.stage] || STAGE_META.none;
-        return '<a class="item" href="' + SM_REPO_URL + i.number + '" target="_blank" rel="noopener">' +
-          '<span class="dot" style="background:' + sm.c + '"></span>' +
-          '<span class="no">#' + i.number + '</span><span class="ti">' + esc(i.title) +
-          '</span><span class="tag">' + esc(sm.l) + " · " + num(i.age_days) + "d</span></a>";
-      }).join("") + "</div>";
-      inner += '<div class="note">Waiting on you, latest activity first.</div>';
-    }
-    if (s.closed_7d != null) {
-      inner += '<div class="grid3">' + kv(num(s.created_7d), "opened · 7 days") +
-        kv(num(s.closed_7d), "closed · 7 days") + kv(num(s.oldest_open_days) + "d", "oldest open") + "</div>";
-    }
-    return section("Issues", inner, "sm_work");
-  }
-
-  function shotmakerHtml(s) {
-    if (!s.ok) return section("Shotmaker", failed(s));
-    return smHeroHtml(s) +
-      smAppStoreHtml(s.appstore || {}) +
-      smPlayersHtml(s.server || {}) +
-      smRoundsHtml(s.server || {}) +
-      smPlayHtml(s.server || {}) +
-      smWorkHtml(s.work || {});
+  var FILTS = [["all", "All"], ["review", "To test"], ["planned", "To approve"], ["gift", "Gift"], ["shotmaker", "Shotmaker"]];
+  function listHtml(list) {
+    var hit = function (f) { return list.filter(function (i) { return f === "all" || i.s === f || i.a === f; }); }, rows = hit(filt), n = showAll ? rows.length : 8;
+    return '<div class="filt" role="group" aria-label="Show">' + FILTS.map(function (f) { return '<button data-lf="' + f[0] + '" aria-pressed="' + (filt === f[0]) + '">' + f[1] + "</button>"; }).join("") + "</div>" +
+      (rows.length ? rows.slice(0, n).map(function (i) {
+        return '<a class="iss" href="' + APPS[i.a].repo + i.n + '" target="_blank" rel="noopener"><img src="' + APPS[i.a].icon + '" alt="' + APPS[i.a].name + '"><div><b>' + esc(i.t) + "</b><span>" + (i.s === "review" ? "To test" : "To approve") + '</span></div><div class="age">' + num(i.age) + "<br><span>" + (i.age === 1 ? "day" : "days") + "</span></div></a>";
+      }).join("") : none("Nothing is waiting on you here.")) +
+      (rows.length > n ? '<button class="more" data-all="1">Show all ' + num(rows.length) + "</button>" : "");
   }
 
   // ---- shell ---------------------------------------------------------------
-
-  function render(d) {
-    lastData = d;
-    $("view-overview").innerHTML =
-      heroHtml(d) +
-      testBannerHtml(d) +
-      usersHtml(d.users || {}) +
-      revenueHtml(d.revenue || {}) +
-      aiHtml(d.ai || {}) +
-      appStoreHtml(d.appstore || {}) +
-      activityHtml(d.activity || {}) +
-      healthHtml(d.health || {}) +
-      workSummaryHtml(d.work || {});
-    $("view-work").innerHTML = workPageHtml(d.work || {});
-    $("view-shotmaker").innerHTML = shotmakerHtml(d.shotmaker || {});
-    var t = new Date(d.generated_at);
-    $("updated").textContent = "mission control · updated " +
-      t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    countUps();
-    if (!document.body.classList.contains("booted")) {
-      setTimeout(function () { document.body.classList.add("booted"); }, 1200);
-    }
+  var PAGES = { home: home, gift: gift, shotmaker: shotmaker, actions: actions };
+  function render(top) {
+    charts = []; sheets = {};
+    $("app").innerHTML = PAGES[page]();
+    mount(); bindScrub(); tabs();
+    if (top) window.scrollTo(0, 0);
   }
-
-  function countUps() {
-    if (document.body.classList.contains("booted")) return;
-    var els = document.querySelectorAll("[data-cu]");
-    Array.prototype.forEach.call(els, function (el) {
-      var target = parseFloat(el.getAttribute("data-cu"));
-      if (!isFinite(target) || target <= 0) return;
-      var isMoney = el.getAttribute("data-fmt") === "money";
-      var fmt = function (v) { return isMoney ? money(v) : num(Math.round(v)); };
-      var final = el.textContent;
-      var t0 = null;
-      var step = function (ts) {
-        if (t0 === null) t0 = ts;
-        var p = Math.min(1, (ts - t0) / 600);
-        var eased = 1 - (1 - p) * (1 - p);
-        el.textContent = p < 1 ? fmt(target * eased) : final;
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
+  function tabs() {
+    var t = waiting("gift") + waiting("shotmaker");
+    $("tabs").innerHTML = [["home", "Home", I.home], ["gift", "Gift Planner", '<img src="' + APPS.gift.icon + '" alt="">'], ["shotmaker", "Shotmaker", '<img src="' + APPS.shotmaker.icon + '" alt="">'], ["actions", "Actions", I.act]].map(function (p) {
+      return '<button data-go="' + p[0] + '"' + (page === p[0] ? ' aria-current="page"' : "") + '><span class="ic">' + p[2] + "</span>" + p[1] + (p[0] === "actions" && t ? '<span class="cnt">' + num(t) + "</span>" : "") + "</button>";
+    }).join("");
   }
-
-  function showView(name) {
-    ["overview", "work", "shotmaker"].forEach(function (v) {
-      $("view-" + v).classList.toggle("on", v === name);
-      $("tab-" + v).classList.toggle("on", v === name);
-    });
-    window.scrollTo(0, 0);
-  }
-
   function openSheet(id) {
-    var info = INFO[id];
-    if (!info) return;
-    $("sheetTitle").textContent = info.t;
-    $("sheetBody").innerHTML = info.b;
-    $("dim").classList.add("on");
-    $("sheet").classList.add("on");
+    var s = sheets[id]; if (!s) return;
+    $("sheetTitle").textContent = s.t;
+    $("sheetBody").innerHTML = "<p>" + esc(s.b) + "</p>" + (s.table ? "<table><tr>" + s.table.h.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr>" + s.table.r.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>" : "");
+    $("sheet").scrollTop = 0; $("dim").classList.add("on"); $("sheet").classList.add("on"); $("sheetclose").focus();
   }
-  function closeSheet() {
-    $("dim").classList.remove("on");
-    $("sheet").classList.remove("on");
-  }
-
+  function closeSheet() { $("dim").classList.remove("on"); $("sheet").classList.remove("on"); }
   function showLogin(msg) {
-    $("app").classList.add("hidden");
-    $("tabs").classList.add("hidden");
-    $("login").classList.remove("hidden");
-    $("loginerr").textContent = msg || "";
-    $("key").focus();
+    $("app").classList.add("hidden"); $("tabs").classList.add("hidden"); $("login").classList.remove("hidden");
+    $("loginerr").textContent = msg || ""; $("key").focus();
   }
-
+  function trouble(t, again) {
+    $("trouble").innerHTML = esc(t || "") + (again ? ' <button id="refresh">Try again</button>' : "");
+    $("trouble").classList.toggle("hidden", !t);
+  }
   function load(fresh) {
     var key = localStorage.getItem(LS);
     if (!key) { showLogin(); return; }
-    $("login").classList.add("hidden");
-    $("app").classList.remove("hidden");
-    $("tabs").classList.remove("hidden");
-    $("refresh").classList.add("busy");
-    fetch(BASE + "/data" + (fresh ? "?fresh=1" : ""), { headers: { "x-dashboard-key": key } })
-      .then(function (r) {
-        if (r.status === 401) { localStorage.removeItem(LS); showLogin("Wrong key — try again."); throw new Error("unauthorized"); }
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      })
-      .then(function (d) { lastLoad = Date.now(); render(d); })
-      .catch(function (e) {
-        if (String(e.message) !== "unauthorized") {
-          $("updated").textContent = "load failed — " + e.message;
-        }
-      })
-      .finally(function () { $("refresh").classList.remove("busy"); });
+    $("login").classList.add("hidden"); document.body.classList.add("busy");
+    fetch(BASE + "/data" + (fresh ? "?fresh=1" : ""), { headers: { "x-dashboard-key": key } }).then(function (r) {
+      if (r.status === 401) { localStorage.removeItem(LS); showLogin("That key was not accepted. Try again."); throw new Error("unauthorised"); }
+      if (!r.ok) throw new Error("the server answered " + r.status);
+      return r.json();
+    }).then(function (d) {
+      var first = !D; D = d; lastLoad = Date.now(); trouble("");
+      $("app").classList.remove("hidden"); $("tabs").classList.remove("hidden"); render(first);
+    }).catch(function (e) {
+      if (e.message !== "unauthorised") trouble("The figures could not be refreshed: " + e.message + ".", !D);
+    }).then(function () { document.body.classList.remove("busy"); });
   }
 
-  // ---- events --------------------------------------------------------------
-
   document.addEventListener("click", function (e) {
-    var el = e.target.closest ? e.target.closest("[data-info],[data-cat],[data-goto],#testtoggle") : null;
-    if (!el) return;
-    if (el.hasAttribute("data-info")) { e.preventDefault(); openSheet(el.getAttribute("data-info")); return; }
-    if (el.hasAttribute("data-goto")) { showView(el.getAttribute("data-goto")); return; }
-    if (el.id === "testtoggle") {
-      showTest = !showTest;
-      localStorage.setItem(LS_TEST, showTest ? "1" : "0");
-      if (lastData) render(lastData);
-      return;
-    }
-    if (el.hasAttribute("data-cat")) {
-      workFilter = el.getAttribute("data-cat");
-      var seg = el.parentNode;
-      Array.prototype.forEach.call(seg.children, function (b) { b.classList.toggle("on", b === el); });
-      var list = $("worklist");
-      if (list && lastData) list.innerHTML = workListHtml(lastData.work || {});
-    }
+    var el = e.target.closest("button"); if (!el) return;
+    var g = function (a) { return el.getAttribute("data-" + a); };
+    if (el.id === "refresh") return load(true);
+    if (g("sheet")) return openSheet(g("sheet"));
+    if (g("with")) { filt = g("with"); showAll = false; }
+    if (g("go")) { page = g("go"); return render(true); }
+    if (g("filt")) { filt = g("filt"); showAll = false; page = "actions"; render(true); var l = $("list"); if (l) l.parentNode.scrollIntoView(); return; }
+    if (g("period")) { period = +g("period"); return render(); }
+    if (g("metric")) { if (metric[page] === g("metric")) return openSheet("main"); metric[page] = g("metric"); return render(); }
+    if (g("lf")) { filt = g("lf"); showAll = false; $("list").innerHTML = listHtml(waitingList()); return; }
+    if (g("all")) { showAll = true; $("list").innerHTML = listHtml(waitingList()); }
   });
   $("dim").addEventListener("click", closeSheet);
   $("sheetclose").addEventListener("click", closeSheet);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
-  // Swipe the sheet down to dismiss (tapping the grabber works too).
-  (function () {
-    var sheet = $("sheet");
-    var startY = null;
-    sheet.addEventListener("touchstart", function (e) {
-      startY = e.touches[0].clientY;
-      sheet.style.transition = "none";
-    }, { passive: true });
-    sheet.addEventListener("touchmove", function (e) {
-      if (startY === null) return;
-      var dy = e.touches[0].clientY - startY;
-      if (dy > 0) sheet.style.transform = "translateY(" + dy + "px)";
-    }, { passive: true });
-    sheet.addEventListener("touchend", function (e) {
-      if (startY === null) return;
-      var dy = e.changedTouches[0].clientY - startY;
-      sheet.style.transition = "";
-      sheet.style.transform = "";
-      if (dy > 60) closeSheet();
-      startY = null;
-    });
-    sheet.querySelector(".grab").addEventListener("click", closeSheet);
-  })();
-  $("tab-overview").addEventListener("click", function () { showView("overview"); });
-  $("tab-work").addEventListener("click", function () { showView("work"); });
-  $("tab-shotmaker").addEventListener("click", function () { showView("shotmaker"); });
   $("unlock").addEventListener("click", function () {
-    var k = $("key").value.trim();
-    if (!k) return;
-    localStorage.setItem(LS, k);
-    $("key").value = "";
-    load(true);
+    var k = $("key").value.trim(); if (!k) return;
+    localStorage.setItem(LS, k); $("key").value = ""; load(true);
   });
   $("key").addEventListener("keydown", function (e) { if (e.key === "Enter") $("unlock").click(); });
-  $("refresh").addEventListener("click", function () { load(true); });
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && Date.now() - lastLoad > 180000) load(false);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && D && Date.now() - lastLoad > 180000) load(false); });
+  var lastW = window.innerWidth, rt = null;
+  window.addEventListener("resize", function () {
+    if (window.innerWidth === lastW || !D) return;
+    lastW = window.innerWidth; clearTimeout(rt); rt = setTimeout(function () { mount(); readout(null); }, 120);
   });
-
   load(false);
 })();
 </script>
