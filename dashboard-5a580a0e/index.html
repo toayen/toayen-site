@@ -348,10 +348,12 @@
   // Every metric is a daily series by app. A day with no figure yet is null,
   // never nought, so a gap in Apple's reports is not drawn as a bad day.
   var sales = function () { return D.sales && ok(D.sales) && D.sales.proven !== false && D.sales.apps && D.sales.as_of ? D.sales : null; };
-  // Apple's reports are fetched a few days at a time, newest first. Days before
-  // the first one with a figure, but after the release, are not fetched yet.
+  // Apple's reports are fetched a few days at a time, newest first, and the
+  // server says how far back it has got. Without that, it is the first day with
+  // a figure.
   function fetchedFrom(app) {
     var a = sales() && sales().apps[app]; if (!a) return null;
+    var b = sales().checked_back_to; if (b) return b > a.days[0].d ? b : a.days[0].d;
     for (var i = 0; i < a.days.length; i++) { var r = a.days[i]; if (r.first || r.re || r.updates || r.purchases || r.proceeds) return r.d; }
     return null;
   }
@@ -359,7 +361,7 @@
     var a = sales() && sales().apps[app], f = fetchedFrom(app);
     if (!f) return false;
     var from = a.released && a.released > a.days[0].d ? a.released : a.days[0].d;
-    return f <= addDays(from, 5);
+    return f <= (sales().checked_back_to ? from : addDays(from, 5));
   }
   function salesNote() {
     var s = D.sales;
@@ -369,6 +371,13 @@
     return "Waiting for Apple's first report. It comes the day after the first downloads.";
   }
   var salesEnd = function () { return sales() ? sales().as_of : addDays(iso(new Date(D.generated_at)), -1); };
+  // Rounds and gifts come from our own servers, so they run past Apple's last
+  // report: to yesterday, or to today for an app too new to be compared.
+  function endOf(app, m) {
+    if (METRICS[m].src === "sales") return salesEnd();
+    var now = iso(new Date(D.generated_at)), rel = released(app);
+    return addDays(now, rel && rel > addDays(now, -30) ? 0 : -1);
+  }
   var METRICS = {
     proceeds: { l: "Proceeds", f: gbp, src: "sales", b: "What Apple expects to pay you after its commission and local tax, converted to pounds. Apple settles the exact amount about a month after each month ends." },
     first: { l: "Downloads", f: num, src: "sales", b: "People who downloaded the app for the first time. Updates and repeat downloads by the same person are left out." },
@@ -382,7 +391,7 @@
       var s = sales(), a = s && s.apps[app];
       if (!a) return null;
       var from = fetchedFrom(app), rel = a.released;
-      (a.days || []).forEach(function (r) { if (r[m] != null && from && (whole(app) || r.d >= from || (rel && r.d < rel))) map[r.d] = Number(r[m]); });
+      (a.days || []).forEach(function (r) { if (r[m] != null && from && (whole(app) || r.d >= from) && !(rel && r.d < rel)) map[r.d] = Number(r[m]); });
       return map;
     }
     if (m === "rounds") {
@@ -404,7 +413,7 @@
     return r[0] || null;
   }
   function windowOf(app, m, n, back) {
-    var s = series(app, m), end = addDays(salesEnd(), -(back || 0)), out = [], has = 0;
+    var s = series(app, m), end = addDays(endOf(app, m), -(back || 0)), out = [], has = 0;
     for (var i = n - 1; i >= 0; i--) {
       var d = addDays(end, -i), v = s && s[d] != null ? s[d] : null;
       if (v != null) has++;
@@ -413,6 +422,7 @@
     return { days: out, has: has, total: has ? out.reduce(function (t, r) { return t + (r.v || 0); }, 0) : null };
   }
   function isNew(app) { var r = released(app); return !!r && r > addDays(salesEnd(), 1 - 2 * period); }
+  function salesFrom() { return KEYS.every(whole) || !fetchedFrom("gift") ? "" : dayShort(fetchedFrom("gift")) + " to "; }
   // Change on the period before, only where that period is whole.
   function change(app, m) {
     var cur = windowOf(app, m, period, 0), prev = windowOf(app, m, period, period), rel = released(app);
@@ -899,7 +909,7 @@
   }
   function band(title, facts) {
     var s = sales();
-    facts = ["<span>" + (s ? "Sales to<b>" + dayLong(s.as_of) + "</b>" : "Updated<b>" + new Date(D.generated_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + "</b>") + "</span>"].concat(facts || []);
+    facts = ["<span>" + (s ? (salesFrom() ? "Sales<b>" + salesFrom() + dayShort(s.as_of) : "Sales to<b>" + dayLong(s.as_of)) + "</b>" : "Updated<b>" + new Date(D.generated_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + "</b>") + "</span>"].concat(facts || []);
     return '<header class="cover"><div class="band"><div class="in">' + title + "</div>" + art(page) + '</div><div class="in"><div class="meta"><div class="facts">' + facts.join("") + '</div><button class="ref" id="refresh" aria-label="Refresh">' + I.ref + "</button></div>";
   }
   var scrub = { days: [] };
@@ -911,7 +921,7 @@
     }).join("") + "</div>";
     h += '<div class="mets' + (ms.length > 3 ? " m4" : "") + '" role="group" aria-label="Figure shown">' + ms.map(function (k) {
       var t = null; apps.forEach(function (a) { var w = windowOf(a, k, period, 0); if (w.total != null) t = (t || 0) + w.total; });
-      return '<button data-metric="' + k + '" aria-pressed="' + (k === m) + '"><span class="l">' + METRICS[k].l + '</span><span class="v fig">' + METRICS[k].f(t) + "</span>" + (t == null ? "" : deltaHtml(changeAll(apps, k)) || '<span class="delta flat">' + (isNew(apps[apps.length - 1]) ? "New" : "") + "</span>") + "</button>";
+      return '<button data-metric="' + k + '" aria-pressed="' + (k === m) + '"><span class="l">' + METRICS[k].l + '</span><span class="v fig">' + METRICS[k].f(t) + "</span>" + (t == null ? "" : deltaHtml(changeAll(apps, k)) || '<span class="delta flat">' + (isNew(apps[apps.length - 1]) && windowOf(apps[apps.length - 1], k, period, 0).has ? "New" : "") + "</span>") + "</button>";
     }).join("") + "</div>";
     if (!live.length) return h + '<p class="none" style="padding-bottom:26px">' + esc(salesNote()) + "</p>";
     scrub = {};
@@ -1000,7 +1010,7 @@
     if (words) return v === false ? " Your own accounts are included." : v === true ? " Your own accounts are left out." : "";
     return v === false ? [["Your own accounts", "included"]] : [];
   }
-  function allFirst(a) { return whole(a) ? sum(sales().apps[a].days, "first") : null; }
+  function allFirst(a) { return whole(a) && !(released(a) > sales().as_of) ? sum(sales().apps[a].days, "first") : null; }
 
   function shotmaker() {
     var sm = D.shotmaker || {}, sv = ok(sm.server) ? sm.server : null, rd = sv && sv.rounds || {}, cs = (rd.byCourse30d || []).filter(function (c) { return c.n; });
