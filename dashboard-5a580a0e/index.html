@@ -322,7 +322,7 @@
   // ---- the figures ---------------------------------------------------------
   // Every metric is a daily series by app. A day with no figure yet is null,
   // never nought, so a gap in Apple's reports is not drawn as a bad day.
-  var sales = function () { return D.sales && ok(D.sales) && D.sales.apps && D.sales.as_of ? D.sales : null; };
+  var sales = function () { return D.sales && ok(D.sales) && D.sales.proven !== false && D.sales.apps && D.sales.as_of ? D.sales : null; };
   // Apple's reports are fetched a few days at a time, newest first. Days before
   // the first one with a figure, but after the release, are not fetched yet.
   function fetchedFrom(app) {
@@ -341,7 +341,7 @@
     if (!s || s.connected === false) return "Downloads, proceeds and purchases start here once Apple's sales reports are connected.";
     if (s.refused) return "Apple refused the sales key. It needs the Sales role in App Store Connect.";
     if (s.ok === false) return "Apple's sales reports could not be read just now.";
-    return "Apple's first daily report has not arrived yet. It comes the day after the first downloads.";
+    return "Waiting for Apple's first report. It comes the day after the first downloads.";
   }
   var salesEnd = function () { return sales() ? sales().as_of : addDays(iso(new Date(D.generated_at)), -1); };
   var METRICS = {
@@ -871,10 +871,9 @@
     if (u) h += sec("fun", "Conversion", u.total ? [["Account to Premium", pct(u.premium_active / u.total)]] : "", funnel([{ l: "Downloaded in 180 days", n: dl }, { l: "Made an account", n: u.total }, { l: "Premium now", n: u.premium_active }], "var(--gift)") +
       stats([["+" + num(u.new_30d), "New accounts in 30 days"], [num(u.premium_lapsed), "Premium lapsed"], [num(u.devices), "Phones that take notifications"]]),
       "An account is optional, so some people use the app without one. Your own test accounts are left out" + (u.test ? ": " + num(u.test.users) + " are hidden." : "."));
-    var rv = ok(D.revenue) && D.revenue.est_mrr != null ? D.revenue : null, usd2 = function (v) { return "$" + (v >= 100 ? num(v) : Number(v || 0).toFixed(2)); };
-    if (rv) h += sec("subs", "Subscriptions", rv.active_annual + rv.active_monthly ? [["Subscribers", num(rv.active_annual + rv.active_monthly)], ["Paying yearly", pct(rv.active_annual / (rv.active_annual + rv.active_monthly))]] : "", hbars([{ l: "Paying monthly", n: rv.active_monthly, c: "var(--gift)" }, { l: "Paying yearly", n: rv.active_annual, c: "var(--gift)" }], num) +
-      stats([[usd2(rv.est_mrr), "Worth each month"], [usd2(rv.est_gross_month), "Sold this month"], [usd2(rv.est_gross_ever), "Sold since release"]]),
-      "Counted as it happens from the app's own records, so it runs a day ahead of Apple's reports. The amounts are at the dollar list price before Apple's commission. Test purchases are left out.");
+    var rv = ok(D.revenue) && D.revenue.est_mrr != null ? D.revenue : null;
+    if (rv) h += sec("subs", "Subscriptions", rv.active_annual + rv.active_monthly ? [["Subscribers", num(rv.active_annual + rv.active_monthly)], ["Paying yearly", pct(rv.active_annual / (rv.active_annual + rv.active_monthly))]] : "", hbars([{ l: "Paying monthly", n: rv.active_monthly, c: "var(--gift)" }, { l: "Paying yearly", n: rv.active_annual, c: "var(--gift)" }], num),
+      "Subscribers counted from the app's own records. Test purchases are left out. What they earn is in Proceeds, which comes from Apple's reports.");
     if (ac) {
       var b = ac.by_type || {};
       h += sec("giving", "Gifts", b.gift_added ? [["Added to given", pct((b.gift_given || 0) / b.gift_added)]] : "", b.gift_added ? funnel([{ l: "Gifts added", n: b.gift_added }, { l: "Bought", n: b.gift_purchased }, { l: "Given", n: b.gift_given }], "var(--gift)") : none("The first gifts will appear here."),
