@@ -373,7 +373,7 @@
     proceeds: { l: "Proceeds", f: gbp, src: "sales", b: "What Apple expects to pay you after its commission and local tax, converted to pounds. Apple settles the exact amount about a month after each month ends." },
     first: { l: "Downloads", f: num, src: "sales", b: "People who downloaded the app for the first time. Updates and repeat downloads by the same person are left out." },
     purchases: { l: "Purchases", f: num, src: "sales", b: "Paid purchases: new subscriptions, subscription renewals and one-off purchases." },
-    rounds: { l: "Rounds", f: num, src: "rounds", b: "Finished rounds that players' phones have sent to the server: handicap, daily challenge, match and tournament rounds. Practice rounds are never sent, and your own rounds are left out." },
+    rounds: { l: "Rounds", f: num, src: "rounds", b: "Finished rounds that players' phones have sent to the server: handicap, daily challenge, match and tournament rounds. Practice rounds are never sent." },
     gifts: { l: "Gifts added", f: num, src: "gifts", b: "Gifts added to anyone's list, on every device, whether or not its owner has signed in." }
   };
   function series(app, m) {
@@ -917,7 +917,7 @@
     scrub = {};
     var draw = dayColumns(apps, m, scrub);
     scrub.apps = apps; scrub.m = m;
-    sheets.main = { t: METRICS[m].l, b: METRICS[m].b, table: { h: ["Day"].concat(apps.map(function (a) { return APPS[a].name; })), r: scrub.days.slice().reverse().map(function (d) { return [dayLong(d.d)].concat(d.vs.map(METRICS[m].f)); }) } };
+    sheets.main = { t: METRICS[m].l, b: METRICS[m].b + (m === "rounds" ? own(true) : ""), table: { h: ["Day"].concat(apps.map(function (a) { return APPS[a].name; })), r: scrub.days.slice().reverse().map(function (d) { return [dayLong(d.d)].concat(d.vs.map(METRICS[m].f)); }) } };
     return h + '<div class="read" id="read"></div><div class="mainchart" id="mainchart">' + chart(draw, METRICS[m].l + " by day") + "</div>";
   }
   function readout(i) {
@@ -950,7 +950,7 @@
     if (rows.length) {
       var up = rows.filter(function (r) { return r.p >= .005; }).length, down = rows.filter(function (r) { return r.p <= -.005; }).length;
       h += sec("moved", "Change", [["Up", num(up)], ["Down", num(down)], ["Compared with", "previous " + period + " days"]], changes(rows),
-        "Each figure in the period chosen above, beside the same number of days before it. The bar shows how far the figure moved. A bar to the right of the line is a rise and a bar to the left is a fall. The biggest change in each app comes first.",
+        "Each figure in the period chosen above, beside the same number of days before it. The bar shows how far the figure moved. A bar to the right of the line is a rise and a bar to the left is a fall. The biggest change in each app comes first." + (rows.some(function (r) { return r.m === "rounds"; }) ? own(true).replace(" Your", " In Shotmaker's rounds, your") : ""),
         { h: ["Figure", "Before", "Now"], r: rows.map(function (r) { return [r.l, METRICS[r.m].f(r.c.prev), METRICS[r.m].f(r.c.cur)]; }) });
     }
     var tot = function (a, m) { return windowOf(a, m, period, 0).total; };
@@ -993,6 +993,13 @@
     if (r) f.push("<span>Rating<b>" + r.v.toFixed(1) + "</b></span>");
     return band('<div class="ident"><img src="' + APPS[a].icon + '" alt=""><h1>' + APPS[a].name + "</h1></div>", f) + panel(a, [a], ms) + "</div></header><div class=secs>";
   }
+  // Whether the owner's own players are in Shotmaker's counts. Nothing is
+  // claimed when the server does not say.
+  function own(words) {
+    var sv = (D.shotmaker || {}).server, v = ok(sv) ? sv.ownersLeftOut : null;
+    if (words) return v === false ? " Your own accounts are included." : v === true ? " Your own accounts are left out." : "";
+    return v === false ? [["Your own accounts", "included"]] : [];
+  }
   function allFirst(a) { return whole(a) ? sum(sales().apps[a].days, "first") : null; }
 
   function shotmaker() {
@@ -1000,26 +1007,26 @@
     var h = appCover("shotmaker", ["first", "proceeds", "purchases", "rounds"]);
     if (!sv) h += sec("play", "Players", "", none("Players and rounds start here once Shotmaker's own server is connected."), "Players and rounds come from Shotmaker's own server.");
     else {
-      var fn = sv.funnel || { signedIn: sv.players.total }, dl = allFirst("shotmaker"), p = paying("shotmaker");
-      if (dl || fn.signedIn) h += sec("fun", "Conversion", dl && p != null ? [["Download to Club", pct(p / dl)]] : "",
+      var gone = "Not available from Shotmaker's server yet.", pl = sv.players || {}, fn = sv.funnel || { signedIn: pl.total }, dl = allFirst("shotmaker"), p = paying("shotmaker");
+      if (dl || fn.signedIn) h += sec("fun", "Conversion", (dl && p != null ? [["Download to Club", pct(p / dl)]] : []).concat(fn.signedIn == null ? [] : own()),
         funnel([{ l: "Downloaded", n: dl }, { l: "Signed in with Game Center", n: fn.signedIn }, { l: "Finished a round", n: fn.played }, { l: "In the Club now", n: p }], "var(--shot)"),
-        "The people who reached each step, with their share of the step before. It covers everyone so far, not only the period chosen above. A player who never goes online is counted as a download only. Your own accounts are left out.");
-      else h += sec("fun", "Conversion", "", none("The first players will appear here."), "");
+        "The people who reached each step, with their share of the step before. It covers everyone so far, not only the period chosen above. A player who never goes online is counted as a download only." + (fn.signedIn == null ? "" : own(true)));
+      else h += sec("fun", "Conversion", "", none(fn.signedIn == null ? gone : "The first players will appear here."), "");
       if (cs.length) {
         var t = sum(cs, "n"), club = 0;
         cs.forEach(function (c) { if ((COURSES[c.course] || [])[2] === "Club") club += c.n; });
-        h += sec("course", "Rounds by course", [["Club courses", pct(club / t)], ["Free courses", pct(1 - club / t)]], hbars(cs.map(function (c) {
+        h += sec("course", "Rounds by course", [["Club courses", pct(club / t)], ["Free courses", pct(1 - club / t)]].concat(own()), hbars(cs.map(function (c) {
           var k = COURSES[c.course] || [c.course, "", ""];
           return { l: k[0], n: c.n, s: k[2], c: "var(--shot)" };
-        }), num), "Rounds sent to the server in the last 30 days. Larchmere and Dunmarra Links are free. The rest need the Club or a one-off purchase.",
+        }), num), "Rounds sent to the server in the last 30 days. Larchmere and Dunmarra Links are free. The rest need the Club or a one-off purchase." + own(true),
           { h: ["Course", "Access", "Rounds"], r: cs.map(function (c) { var k = COURSES[c.course] || [c.course, "", ""]; return [k[0], k[2], num(c.n)]; }) });
       }
-      h += whenSec("shotmaker", rd.byHour, "Rounds by hour", "rounds", "Rounds finished by hour and by day over the last 30 days, in London time. The clock runs from midnight at the top, and the longest wedge is the busiest hour. The columns are each day's share of the week. Tap a day to see its hours alone, and tap it again to go back to all seven days together. Tap an hour to see its count in the middle. It is a good guide to when to send an announcement.");
+      h += whenSec("shotmaker", rd.byHour, "Rounds by hour", "rounds", "Rounds finished by hour and by day over the last 30 days, in London time. The clock runs from midnight at the top, and the longest wedge is the busiest hour. The columns are each day's share of the week. Tap a day to see its hours alone, and tap it again to go back to all seven days together. Tap an hour to see its count in the middle. It is a good guide to when to send an announcement." + own(true));
       var kd = rd.byKind || {}, kr = [["Handicap", kd.handicap], ["Daily challenge", kd.challenge], ["Match", kd.match], ["Tournament", kd.tournament]].map(function (x) { return { l: x[0], n: x[1] || 0, c: "var(--shot)" }; }).sort(function (x, y) { return y.n - x.n; });
-      var ex = [[num(sv.players.seen7d), "Players seen in 7 days"], [num((sv.matches || {}).open), "Matches open now"], [sv.tournament ? num(sv.tournament.entries) : "–", "In this week's tournament"]];
-      var k7 = sv.players.kept7;
+      var ex = [[num(pl.seen7d), "Players seen in 7 days"], [num((sv.matches || {}).open), "Matches open now"], [sv.tournament ? num(sv.tournament.entries) : "–", "In this week's tournament"]];
+      var k7 = pl.kept7;
       if (k7 && k7.joined) ex.push([pct(k7.back / k7.joined), "Back a week after joining"]);
-      h += sec("kind", "Rounds by type", kr[0].n ? [["All rounds", num(sum(kr, "n"))]] : "", (kr[0].n ? hbars(kr, num) : none("The first finished round will appear here.")) + stats(ex), "Every round sent since release, by kind. Practice rounds are never sent.");
+      h += sec("kind", "Rounds by type", kr[0].n ? [["All rounds", num(sum(kr, "n"))]].concat(own()) : "", (kr[0].n ? hbars(kr, num) : none(rd.byKind ? "The first finished round will appear here." : gone)) + stats(ex), "Every round sent since release, by kind. Practice rounds are never sent." + own(true));
     }
     return h + productsSec("shotmaker") + whereSec(["shotmaker"]) + ratingSec(sm.appstore) + issuesSec("shotmaker") + "</div>";
   }
