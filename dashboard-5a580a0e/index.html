@@ -730,7 +730,7 @@
         s += '<text x="0" y="' + (y + 13) + '" style="font-size:14px;fill:var(--ink)">' + esc(q.r.l) + "</text>" +
           '<text x="' + W + '" y="' + (y + 13) + '" text-anchor="end" style="font-size:14px;font-weight:600;fill:var(--ink)">' + (hi >= 100 ? (q.r.v < 0 ? "−£" : "£") + num(Math.abs(q.r.v)) : gbp(q.r.v)) + "</text>" +
           '<rect x="0" y="' + (y + 22) + '" width="' + W + '" height="10" rx="3" fill="var(--track)"/>' +
-          '<rect x="' + X(q.a) + '" y="' + (y + 22) + '" width="' + Math.max(2, (q.z - q.a) * k) + '" height="10" rx="3" fill="' + q.r.c + '"/>';
+          (q.z > q.a ? '<rect x="' + X(q.a) + '" y="' + (y + 22) + '" width="' + Math.max(2, (q.z - q.a) * k) + '" height="10" rx="3" fill="' + q.r.c + '"/>' : "");
       });
       return s + "</svg>";
     };
@@ -979,7 +979,7 @@
         var left = (g30 || 0) + (s30 || 0) - ai;
         h += sec("money", "Proceeds and AI cost", [["Period", "last 30 days"]],
           chart(left > 0 && ai > 0 && !(g30 < 0) && !(s30 < 0) ? flow([{ l: "Gift Planner", v: g30 || 0, c: "var(--gift)" }, { l: "Shotmaker", v: s30 || 0, c: "var(--shot)" }], [{ l: "Left over", v: left, c: "var(--ink)" }, { l: "AI cost", v: ai, c: "var(--cost)" }])
-            : waterfall([{ l: "Gift Planner proceeds", v: g30 || 0, c: "var(--gift)" }, { l: "Shotmaker proceeds", v: s30 || 0, c: "var(--shot)" }, { l: "AI cost", v: -ai, c: "var(--cost)" }, { l: "Left over", v: left, total: true, c: "var(--ink)" }]), "Proceeds less AI cost"),
+            : waterfall([{ l: "Gift Planner proceeds", v: g30, c: "var(--gift)" }, { l: "Shotmaker proceeds", v: s30, c: "var(--shot)" }, { l: "AI cost", v: -ai, c: "var(--cost)" }, { l: "Left over", v: left, total: true, c: "var(--ink)" }].filter(function (r) { return r.v != null; })), "Proceeds less AI cost"),
           "Always the last 30 days. The width of each band is its share of the money. AI cost is what the Gift Planner's suggestions cost to run, in pounds. Hosting, Apple's yearly fee and other bills are not included.");
       }
     }
@@ -1033,7 +1033,7 @@
       }
       h += whenSec("shotmaker", rd.byHour, "Rounds by hour", "rounds", "Rounds finished by hour and by day over the last 30 days, in London time. The clock runs from midnight at the top, and the longest wedge is the busiest hour. The columns are each day's share of the week. Tap a day to see its hours alone, and tap it again to go back to all seven days together. Tap an hour to see its count in the middle. It is a good guide to when to send an announcement." + own(true));
       var kd = rd.byKind || {}, kr = [["Handicap", kd.handicap], ["Daily challenge", kd.challenge], ["Match", kd.match], ["Tournament", kd.tournament]].map(function (x) { return { l: x[0], n: x[1] || 0, c: "var(--shot)" }; }).sort(function (x, y) { return y.n - x.n; });
-      var ex = [[num(pl.seen7d), "Players seen in 7 days"], [num((sv.matches || {}).open), "Matches open now"], [sv.tournament ? num(sv.tournament.entries) : "–", "In this week's tournament"]];
+      var ex = [[num(pl.seen7d), "Players seen in 7 days"], [num((sv.matches || {}).open), "Matches open now"], sv.tournament ? [num(sv.tournament.entries), "In this week's tournament"] : sv.players ? ["None", "Tournament under way"] : ["–", "In this week's tournament"]];
       var k7 = pl.kept7;
       if (k7 && k7.joined) ex.push([pct(k7.back / k7.joined), "Back a week after joining"]);
       h += sec("kind", "Rounds by type", kr[0].n ? [["All rounds", num(sum(kr, "n"))]].concat(own()) : "", (kr[0].n ? hbars(kr, num) : none(rd.byKind ? "The first finished round will appear here." : gone)) + stats(ex), "Every round sent since release, by kind. Practice rounds are never sent." + own(true));
