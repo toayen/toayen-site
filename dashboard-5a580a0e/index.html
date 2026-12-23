@@ -237,6 +237,7 @@
   </header>
   <div id="view-overview" class="view on"></div>
   <div id="view-work" class="view"></div>
+  <div id="view-shotmaker" class="view"></div>
   <footer>mission control</footer>
 </div>
 
@@ -249,6 +250,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M4 6.5l1 1 2-2.5"/><path d="M4 12.5l1 1 2-2.5"/><path d="M4 18.5l1 1 2-2.5"/></svg>
     Work
   </button>
+  <button id="tab-shotmaker">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21V3.5"/><path d="M7 4l10 3.5L7 11"/><ellipse cx="12" cy="20.5" rx="8" ry="1.5"/></svg>
+    Shotmaker
+  </button>
 </nav>
 
 <div id="dim"></div>
@@ -259,6 +264,11 @@
   "use strict";
   var BASE = "https://dnktcnfbkciiaengimhb.supabase.co/functions/v1/dashboard";
   var REPO_URL = "https://github.com/toayen/toayen-ios/issues/";
+  var SM_REPO_URL = "https://github.com/toayen/Toayen-Shotmaker/issues/";
+  var SM_COURSES = {
+    parkland: "Larchmere", links: "Dunmarra Links", headland: "Cormorant Point", canyon: "Cinder Mesa",
+    alpine: "Glacier Falls", vineyard: "Oliveto Hills", heath: "Heathcote Ridge",
+  };
   var LS = "toayen_dashboard_key";
   var LS_TEST = "toayen_dashboard_show_test";
   var lastLoad = 0;
@@ -300,6 +310,11 @@
     activity: { t: "Activity", b: "Anonymous in-app events from <b>all devices</b>, signed-in or not — so this is the truest picture of real usage. No personal data: just event counts by day and country." },
     devices: { t: "Push devices", b: "Devices that can receive a push notification — <b>not the same as users</b>. A device registers only when its owner is signed in <b>and</b> has allowed notifications; decline the prompt and it never appears here. It counts devices, not people: one person with an iPhone and an iPad counts twice, a user who declined notifications counts zero. <b>Tips &amp; offers</b> is the subset of registered devices that also left the marketing switch on — only those can receive campaign pushes." },
     health: { t: "Server health", b: "How much of the Supabase plan the database is using, the tables that grow with usage, and <b>throttled callers</b> — clients currently being rate-limited (#566), which doubles as an abuse alarm. A red alert here means act this month, not this minute: the remedy is usually a plan upgrade, which is a button and a bill. A daily watcher files a GitHub issue when a threshold trips, so the board hears about capacity before the app feels it." },
+    sm_players: { t: "Shotmaker players", b: "Players who have signed in to Shotmaker's online game with <b>Game Center</b>. Someone who only plays offline never reaches the server, so this is a floor, not the number of downloads. <b>Seen</b> means the phone signed in during that window (it does so when the game opens online). Your own owner accounts are left out of every Shotmaker figure." },
+    sm_rounds: { t: "Rounds sent", b: "Finished rounds the phones have sent to the server: <b>handicap</b> rounds, <b>daily challenge</b> attempts, <b>match</b> rounds and <b>tournament</b> rounds. Practice rounds, single holes, the range and single-device matches are never sent. <b>Rejected</b> means the server replayed the round and the card did not match." },
+    sm_play: { t: "Matches and tournaments", b: "<b>Open matches</b> are online matches whose window is still open. The weekly tournament line counts players who have entered this week's event." },
+    sm_appstore: { t: "Shotmaker on the App Store", b: "Shotmaker Golf's two newest versions and their state in App Store Connect, the public star rating per storefront once there are ratings, and the latest written reviews. Downloads and Club sales are not shown yet: they come from App Store Connect's sales reports, which need a key with the Sales role." },
+    sm_work: { t: "Shotmaker issues", b: "Open issues in the Shotmaker repository by stage: <b>planned</b> = a plan waiting for your approval, <b>review</b> = built and waiting for your testing, <b>changes-needed</b> = sent back after testing. Tap an issue to open it on GitHub." },
     test: { t: "Test data", b: "Your own devices, TestFlight-era accounts, and Apple sandbox purchases. Hidden from every headline number so they reflect real customers — but kept, never deleted. Sandbox subscriptions behave strangely by design: an annual sub renews <b>every hour</b> during testing, which is why test 'revenue' looks huge." }
   };
 
@@ -672,6 +687,144 @@
     return html;
   }
 
+  // ---- shotmaker -----------------------------------------------------------
+
+  function smCourse(id) { return SM_COURSES[id] || id; }
+
+  function smHeroHtml(s) {
+    var sv = s.server, w = s.work;
+    var so = sv && sv.ok && sv.connected, wo = w && w.ok && w.connected;
+    return '<div class="tiles">' +
+      tile(so ? num(sv.players.total) : "—", "Players", so ? sv.players.total : null, "num") +
+      tile(so ? num(sv.players.seen7d) : "—", "Seen · 7 days", so ? sv.players.seen7d : null, "num") +
+      tile(so ? num(sv.rounds.last7d) : "—", "Rounds · 7 days", so ? sv.rounds.last7d : null, "num") +
+      "</div>";
+  }
+
+  function smPlayersHtml(sv) {
+    if (!sv.ok) return section("Players", failed(sv), "sm_players");
+    if (!sv.connected) return section("Players", missing("Shotmaker's server not connected", "SHOTMAKER_STATS_KEY"), "sm_players");
+    var p = sv.players;
+    var inner = '<div class="big">' + num(p.total) + "<small>signed in with Game Center</small></div>" +
+      '<div class="grid3" style="margin-top:6px">' +
+      kv(num(p.new7d), "new · 7 days") + kv(num(p.new30d), "new · 30 days") + kv(num(p.seen1d), "seen · 24 hours") + "</div>" +
+      '<div class="grid3">' +
+      kv(num(p.seen7d), "seen · 7 days") + kv(num(p.seen30d), "seen · 30 days") + kv("", "") + "</div>";
+    if (sv.builds30d && sv.builds30d.length) {
+      inner += '<div class="list">' + bars(sv.builds30d.map(function (b) {
+        return { l: "build " + b.build, n: b.players };
+      })) + "</div>";
+    }
+    return section("Players", inner, "sm_players");
+  }
+
+  function smRoundsHtml(sv) {
+    if (!sv.ok || !sv.connected) return "";
+    var r = sv.rounds, k = r.byKind || {};
+    var inner = '<div class="big">' + num(r.last7d) + "<small>rounds · 7 days</small></div>" +
+      spark((r.perDay14d || []).map(function (d) { return { day: d.day, v: d.n }; }), "var(--good)") +
+      '<div class="grid3" style="margin-top:6px">' +
+      kv(num(k.handicap), "handicap") + kv(num(k.challenge), "daily challenge") + kv(num(k.match), "match") + "</div>" +
+      '<div class="grid3">' +
+      kv(num(k.tournament), "tournament") + kv(num(r.total), "rounds · ever") +
+      kv(num(r.rejected30d), "rejected · 30 days", r.rejected30d ? "bad" : "") + "</div>";
+    if (r.byCourse30d && r.byCourse30d.length) {
+      inner += '<div class="list">' + bars(r.byCourse30d.map(function (c) {
+        return { l: smCourse(c.course), n: c.n };
+      })) + "</div>";
+    }
+    inner += '<div class="note">Rounds sent in the last 30 days, by course.</div>';
+    return section("Rounds", inner, "sm_rounds");
+  }
+
+  function smPlayHtml(sv) {
+    if (!sv.ok || !sv.connected) return "";
+    var m = sv.matches || {}, t = sv.tournament;
+    var inner = '<div class="grid3">' +
+      kv(num(m.open), "open matches") + kv(num(m.total), "matches · kept") +
+      kv(t ? num(t.entries) : "—", "tournament entries") + "</div>";
+    inner += '<div class="note">' + (t ? "This week's tournament is on " + esc(smCourse(t.course)) + "."
+      : "No tournament is under way.") + "</div>";
+    return section("Matches and tournaments", inner, "sm_play");
+  }
+
+  function smAppStoreHtml(s) {
+    if (!s.ok) return section("App Store", failed(s), "sm_appstore");
+    var inner = "";
+    var vs = s.versions || [];
+    if (vs.length) {
+      inner += '<div class="list">' + vs.map(function (v) {
+        var live = v.state === "READY_FOR_SALE";
+        return '<div class="item"><span class="dot" style="background:' + (live ? "var(--good)" : "var(--warn)") +
+          '"></span><span class="ti">Version ' + esc(v.version || "") + '</span><span class="tag">' +
+          esc(stateLabel(v.state)) + "</span></div>";
+      }).join("") + "</div>";
+    } else if (!s.connected) {
+      inner += missing("App Store status not connected", "ASC_PRIVATE_KEY");
+    }
+    if (s.storefronts && s.storefronts.length) {
+      inner += '<div class="grid2">' + s.storefronts.map(function (f) {
+        var r = f.rating != null && f.ratings_count ? Number(f.rating).toFixed(1) + " ★" : "—";
+        return kv(r, f.country + " · " + num(f.ratings_count) + " ratings");
+      }).join("") + "</div>";
+    }
+    if (s.reviews && s.reviews.length) {
+      inner += '<div class="list">' + s.reviews.slice(0, 5).map(function (r) {
+        var stars = "";
+        for (var i = 0; i < (r.rating || 0); i++) stars += "★";
+        return '<div class="item" style="display:block"><span class="stars">' + stars +
+          '</span> <b style="font-size:13px">' + esc(r.title || "") + "</b>" +
+          '<div class="muted" style="font-size:12.5px;margin-top:2px">' + esc(r.body || "") +
+          '</div><div class="tag" style="margin-top:3px">' + esc(r.nickname || "") + " · " +
+          esc(r.territory || "") + "</div></div>";
+      }).join("") + "</div>";
+    } else if (s.connected) {
+      inner += '<div class="note">No customer reviews yet.</div>';
+    }
+    inner += '<div class="note">Downloads and Club sales need App Store Connect sales reports (a key with the Sales role); not connected yet.</div>';
+    return section("App Store", inner, "sm_appstore");
+  }
+
+  function smWorkHtml(s) {
+    if (!s.ok) return section("Issues", failed(s), "sm_work");
+    if (!s.connected) return section("Issues", missing("GitHub not connected", "GITHUB_TOKEN"), "sm_work");
+    var c = s.by_category || {}, st = s.by_stage || {};
+    var inner = '<div class="big">' + num(s.open) + "<small>open issues</small></div>" +
+      '<div class="chips">' +
+      '<span class="chip">' + num(st.review || 0) + " to test</span>" +
+      '<span class="chip">' + num(st["changes-needed"] || 0) + " changes needed</span>" +
+      '<span class="chip">' + num(st.planned || 0) + " plans to approve</span>" +
+      '<span class="chip">' + num(c.bug || 0) + " bugs</span></div>";
+    var yours = (s.issues || []).filter(function (i) {
+      return i.stage === "review" || i.stage === "changes-needed" || i.stage === "planned";
+    }).slice(0, 12);
+    if (yours.length) {
+      inner += '<div class="list">' + yours.map(function (i) {
+        var sm = STAGE_META[i.stage] || STAGE_META.none;
+        return '<a class="item" href="' + SM_REPO_URL + i.number + '" target="_blank" rel="noopener">' +
+          '<span class="dot" style="background:' + sm.c + '"></span>' +
+          '<span class="no">#' + i.number + '</span><span class="ti">' + esc(i.title) +
+          '</span><span class="tag">' + esc(sm.l) + " · " + num(i.age_days) + "d</span></a>";
+      }).join("") + "</div>";
+      inner += '<div class="note">Waiting on you, latest activity first.</div>';
+    }
+    if (s.closed_7d != null) {
+      inner += '<div class="grid3">' + kv(num(s.created_7d), "opened · 7 days") +
+        kv(num(s.closed_7d), "closed · 7 days") + kv(num(s.oldest_open_days) + "d", "oldest open") + "</div>";
+    }
+    return section("Issues", inner, "sm_work");
+  }
+
+  function shotmakerHtml(s) {
+    if (!s.ok) return section("Shotmaker", failed(s));
+    return smHeroHtml(s) +
+      smAppStoreHtml(s.appstore || {}) +
+      smPlayersHtml(s.server || {}) +
+      smRoundsHtml(s.server || {}) +
+      smPlayHtml(s.server || {}) +
+      smWorkHtml(s.work || {});
+  }
+
   // ---- shell ---------------------------------------------------------------
 
   function render(d) {
@@ -687,6 +840,7 @@
       healthHtml(d.health || {}) +
       workSummaryHtml(d.work || {});
     $("view-work").innerHTML = workPageHtml(d.work || {});
+    $("view-shotmaker").innerHTML = shotmakerHtml(d.shotmaker || {});
     var t = new Date(d.generated_at);
     $("updated").textContent = "mission control · updated " +
       t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -718,7 +872,7 @@
   }
 
   function showView(name) {
-    ["overview", "work"].forEach(function (v) {
+    ["overview", "work", "shotmaker"].forEach(function (v) {
       $("view-" + v).classList.toggle("on", v === name);
       $("tab-" + v).classList.toggle("on", v === name);
     });
@@ -817,6 +971,7 @@
   })();
   $("tab-overview").addEventListener("click", function () { showView("overview"); });
   $("tab-work").addEventListener("click", function () { showView("work"); });
+  $("tab-shotmaker").addEventListener("click", function () { showView("shotmaker"); });
   $("unlock").addEventListener("click", function () {
     var k = $("key").value.trim();
     if (!k) return;
