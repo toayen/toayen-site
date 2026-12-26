@@ -93,6 +93,7 @@
   .read .when { color: var(--ink); font-weight: 600; }
   .read .when button { vertical-align: -5px; margin-left: 5px; color: var(--sec); padding: 0 6px; } .read .when svg { width: 18px; height: 18px; }
   .keys { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .keys.ck { margin-top: 14px; font-size: 13.5px; color: var(--sec); }
   .keys b { color: var(--ink); font-weight: 600; margin-left: 4px; }
   .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
   .mainchart { padding-bottom: 22px; touch-action: pan-y; cursor: crosshair; }
@@ -189,7 +190,13 @@
   .iss .age { font-size: 14px; color: var(--ink); font-weight: 600; text-align: right; }
   .more { margin-top: 14px; padding: 11px 0; font-weight: 600; width: 100%; text-align: center; border: 1px solid var(--rule); border-radius: 8px; }
 
-  .acts .hot { color: var(--alert); }
+  .acts .hot, .stats .hot { color: var(--alert); }
+  .evs { margin-top: 8px; }
+  .evs > div { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 11px 0; border-top: 1px solid var(--rule); }
+  .evs > div:first-child { border-top: 0; }
+  .evs b { display: block; font-weight: 600; min-height: 1.45em; }
+  .evs span { display: inline-block; font-size: 13px; color: var(--sec); margin-right: 14px; }
+  .evs .when { text-align: right; font-variant-numeric: tabular-nums; } .evs .when span { margin-right: 0; white-space: nowrap; }
   .acover { padding-bottom: 6px; }
   .acover .huge { font-size: 72px; line-height: 1; margin-top: 14px; letter-spacing: -.035em; }
   .acover .cap { color: var(--sec); font-size: 16px; margin-top: 4px; }
@@ -315,7 +322,7 @@
   var dayLong = function (d) { return dfmt(d, { weekday: "short", day: "numeric", month: "short" }); };
   var region = null;
   try { region = new Intl.DisplayNames(["en-GB"], { type: "region" }); } catch (e) { region = null; }
-  var A3 = { GBR: "GB", USA: "US", AUS: "AU", IRL: "IE", CAN: "CA", NZL: "NZ", DEU: "DE", FRA: "FR", ESP: "ES", ITA: "IT", NLD: "NL", ZAF: "ZA", JPN: "JP", SWE: "SE", NOR: "NO", DNK: "DK", IND: "IN", SGP: "SG", ARE: "AE" };
+  var A3 = { GBR: "GB", USA: "US", AUS: "AU", IRL: "IE", CAN: "CA", NZL: "NZ", DEU: "DE", FRA: "FR", ESP: "ES", ITA: "IT", NLD: "NL", ZAF: "ZA", JPN: "JP", SWE: "SE", NOR: "NO", DNK: "DK", IND: "IN", SGP: "SG", ARE: "AE", CHE: "CH", AUT: "AT", BEL: "BE", PRT: "PT", FIN: "FI", POL: "PL", GRC: "GR", CZE: "CZ", HUN: "HU", ROU: "RO", BGR: "BG", HRV: "HR", SVK: "SK", SVN: "SI", EST: "EE", LVA: "LV", LTU: "LT", LUX: "LU", ISL: "IS", MLT: "MT", CYP: "CY", UKR: "UA", TUR: "TR", ISR: "IL", SAU: "SA", QAT: "QA", KWT: "KW", BHR: "BH", EGY: "EG", MAR: "MA", KEN: "KE", NGA: "NG", BRA: "BR", MEX: "MX", ARG: "AR", CHL: "CL", COL: "CO", PER: "PE", KOR: "KR", CHN: "CN", HKG: "HK", TWN: "TW", THA: "TH", MYS: "MY", IDN: "ID", PHL: "PH", VNM: "VN", PAK: "PK", LKA: "LK" };
   var country = function (c) {
     c = A3[c] || c;
     if (!c || c === "??") return "Unknown";
@@ -1022,6 +1029,7 @@
         funnel([{ l: "Downloaded", n: dl }, { l: "Signed in with Game Center", n: fn.signedIn }, { l: "Finished a round", n: fn.played }, { l: "In the Club now", n: p }], "var(--shot)"),
         "The people who reached each step, with their share of the step before. It covers everyone so far, not only the period chosen above. A player who never goes online is counted as a download only." + (fn.signedIn == null ? "" : own(true)));
       else h += sec("fun", "Conversion", "", none(fn.signedIn == null ? gone : "The first players will appear here."), "");
+      h += clubSecs(sv.club);
       if (cs.length) {
         var t = sum(cs, "n"), club = 0;
         cs.forEach(function (c) { if ((COURSES[c.course] || [])[2] === "Club") club += c.n; });
@@ -1039,6 +1047,52 @@
       h += sec("kind", "Rounds by type", kr[0].n ? [["All rounds", num(sum(kr, "n"))]].concat(own()) : "", (kr[0].n ? hbars(kr, num) : none(rd.byKind ? "The first finished round will appear here." : gone)) + stats(ex), "Every round sent since release, by kind. Practice rounds are never sent." + own(true));
     }
     return h + productsSec("shotmaker") + whereSec(["shotmaker"]) + ratingSec(sm.appstore) + issuesSec("shotmaker") + "</div>";
+  }
+  // ---- the Shotmaker Club, from Apple's own notifications --------------------
+  function clubProduct(id) {
+    var last = String(id || "").split(".").pop();
+    if (/[.]course[.]/.test(id || "")) return (COURSES[last] || [last])[0];
+    return { yearly: "Club yearly", monthly: "Club monthly" }[last] || last || "Unknown product";
+  }
+  var CLUB_EVENTS = {
+    SUBSCRIBED: "Joined", "SUBSCRIBED RESUBSCRIBE": "Rejoined", DID_RENEW: "Renewed", "DID_RENEW BILLING_RECOVERY": "Paid after a failed payment",
+    "DID_CHANGE_RENEWAL_STATUS AUTO_RENEW_DISABLED": "Renewal switched off", "DID_CHANGE_RENEWAL_STATUS AUTO_RENEW_ENABLED": "Renewal switched on",
+    DID_CHANGE_RENEWAL_PREF: "Changed plan", EXPIRED: "Membership ended", GRACE_PERIOD_EXPIRED: "Membership ended", DID_FAIL_TO_RENEW: "Payment failed",
+    REFUND: "Refunded", REFUND_REVERSED: "Refund reversed", REFUND_DECLINED: "Refund declined", CONSUMPTION_REQUEST: "Refund asked for", REVOKE: "Access withdrawn", ONE_TIME_CHARGE: "Course bought",
+    OFFER_REDEEMED: "Offer used", PRICE_INCREASE: "Price rise", RENEWAL_EXTENDED: "Renewal extended"
+  };
+  function clubEvent(e) {
+    var t = String(e.type || "").replace(/_/g, " ").toLowerCase();
+    return CLUB_EVENTS[e.type + " " + e.subtype] || CLUB_EVENTS[e.type] || t.charAt(0).toUpperCase() + t.slice(1) || "Unknown";
+  }
+  // Prices come in thousandths of the customer's own currency.
+  function price(milli, currency) {
+    if (milli == null || !currency) return "";
+    try { return new Intl.NumberFormat("en-GB", { style: "currency", currency: currency }).format(milli / 1000); } catch (e) { return (milli / 1000).toFixed(2) + " " + currency; }
+  }
+  var londonTime = function (ms, o) { o.timeZone = "Europe/London"; return new Date(ms).toLocaleString("en-GB", o).replace(",", ""); };
+  function clubSecs(cl) {
+    var from = "These figures come from the messages Apple sends Shotmaker's server when a membership changes. ";
+    if (!cl) return sec("club", "Club members", "", none("Not available from Shotmaker's server yet."), from);
+    var m = cl.last30d || {}, ev = cl.recent || [], n = function (k) { return m[k] || 0; }, stamp = { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" };
+    var about = from + "A member who joined before those messages were switched on is counted from their next renewal, so this can be lower than the Club figure in Conversion, which comes from Apple's sales reports. Renewal switched off means the member keeps the Club until the paid time ends and then leaves. Payment trouble is a renewal that Apple could not charge and is still trying. Purchases made in testing are never counted here.";
+    var facts = [["Last message from Apple", cl.lastHeardAt ? londonTime(cl.lastHeardAt, stamp) : "None yet"]].concat(cl.lastTestAt ? [["Last connection test", londonTime(cl.lastTestAt, stamp)]] : [], cl.familyShared ? [["Members through Family Sharing", num(cl.familyShared)]] : [], [["Messages from testing in 30 days", num(cl.sandbox30d || 0)]]);
+    var table = { h: ["Figure", "Value"], r: (cl.byProduct || []).map(function (p) { return [clubProduct(p.productId), num(p.n)]; }).concat(facts) };
+    if (!cl.members && !cl.paymentTrouble && !ev.length) return sec("club", "Club members", [["Members", "0"]], none(cl.lastHeardAt ? "The first member will appear here." : "The first member will appear here. Apple has not sent a message yet."), about, table);
+    var h = sec("club", "Club members", [["Members", num(cl.members)]],
+      (cl.members ? hbars((cl.byProduct || []).map(function (p) { return { l: clubProduct(p.productId), n: p.n, s: pct(p.n / cl.members), c: "var(--shot)" }; }), num) : none("No one is in the Club now.")) +
+      stats([[num(cl.renewalOff), "Renewal switched off"], [cl.paymentTrouble ? '<span class="hot">' + num(cl.paymentTrouble) + "</span>" : "0", "Payment trouble"]]), about, table);
+    var rows = [["Joined", n("started") + n("resubscribed"), 1, n("resubscribed") ? num(n("resubscribed")) + " rejoined" : ""], ["Renewed", n("renewed") + n("recovered"), 1, n("recovered") ? num(n("recovered")) + " after a failed payment" : ""], ["Courses bought", n("coursesBought"), 1], ["Renewal switched off", n("renewalOff")], ["Payments failed", n("failedPayment")], ["Memberships ended", n("expired")], ["Refunds", n("refunds")]];
+    var key = '<div class="keys ck"><span><i class="sw" style="background:var(--shot)"></i>Gained or kept</span><span><i class="sw" style="background:var(--cost)"></i>Lost or at risk</span></div>';
+    var money = function (list, l) { return (list || []).map(function (x) { return [l + " " + x.currency, price(x.milli, x.currency)]; }); };
+    h += sec("clubmoves", "Club changes", [["Period", "last 30 days"]], rows.some(function (r) { return r[1]; }) ? key + hbars(rows.map(function (r) { return { l: r[0], n: r[1], s: r[3], c: r[2] ? "var(--shot)" : "var(--cost)" }; }), num) : none("Nothing has changed in the last 30 days."),
+      "Always the last 30 days. Each row counts what happened, so one member can appear in more than one row. Refunds include courses bought one at a time. The table gives what customers were charged and refunded in their own currency, tax included and before Apple's commission, so it is more than Proceeds.",
+      { h: ["Figure", "Value"], r: rows.map(function (r) { return [r[0], num(r[1])]; }).concat([["Renewal switched back on", num(n("renewalOn"))], ["Refunds reversed", num(n("refundsReversed"))], ["Access withdrawn", num(n("revoked"))]], money(cl.billed30d, "Charged in"), money(cl.refunded30d, "Refunded in")) });
+    if (!ev.length) return h;
+    return h + sec("clubnew", "Club events", "", '<div class="evs">' + ev.map(function (e) {
+      var p = /^(SUBSCRIBED|DID_RENEW|ONE_TIME_CHARGE|REFUND)$/.test(e.type) ? price(e.price, e.currency) : "";
+      return "<div><div><b>" + esc(clubEvent(e)) + "</b>" + (e.productId ? "<span>" + esc(clubProduct(e.productId)) + "</span>" : "") + (e.storefront ? "<span>" + esc(country(e.storefront)) + "</span>" : "") + '</div><div class="when"><b>' + esc(p) + "</b><span>" + esc(londonTime(e.at, stamp)) + "</span></div></div>";
+    }).join("") + "</div>", "The newest messages from Apple about the Club and about courses bought one at a time, ten at most, in London time. The price is what the customer paid or got back, in their own currency. Messages from testing are left out.");
   }
   function issuesSec(a) {
     var w = workOf(a); if (!w) return "";
