@@ -21,7 +21,7 @@
   :root {
     color-scheme: light dark;
     --ground: #FFFFFF; --panel: #FAFBFC; --ink: #0F1317; --mute: #5A636E; --rule: #E7E9ED; --on-ink: #FFFFFF;
-    --berry: #A3134B; --pink: #E2729A; --saffron: #F0A23B; --grey: #BDB8C6; --soft: #FBEDF2;
+    --berry: #A3134B; --pink: #E2729A; --saffron: #F0A23B; --shot-deep: #B96A08; --grey: #BDB8C6; --soft: #FBEDF2;
     --alert: #D92D43; --alert-ground: #FFF1F3; --neutral: #D5D9DF; --track: #F3F4F6;
     --night: #0F1317; --slab: #A3134B; --art-soft: #FBEDF2;
     --font: Aptos, "Aptos Display", "Segoe UI", -apple-system, BlinkMacSystemFont, Calibri, system-ui, sans-serif;
@@ -29,7 +29,7 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --ground: #131316; --panel: #1A1A1E; --ink: #F2F1F4; --mute: #A19EA9; --rule: #2B2A31; --on-ink: #131316;
-      --berry: #E0457F; --pink: #F093B4; --saffron: #F5B451; --grey: #6E6A78; --soft: #2C1622;
+      --berry: #E0457F; --pink: #F093B4; --saffron: #F5B451; --shot-deep: #B8700F; --grey: #6E6A78; --soft: #2C1622;
       --alert: #FF5D6E; --alert-ground: #2B1419; --neutral: #3A3940; --track: #1F1F24;
       --night: #1F1F24; --art-soft: #F7D3DF;
     }
@@ -115,6 +115,15 @@
   .hb { display: grid; gap: 15px; margin-top: 18px; }
   .hb .r { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; align-items: baseline; }
   .hb .n { font-weight: 600; }
+  .path h3 { font-size: 15px; font-weight: 650; margin: 24px 0 0; }
+  .path .hb { margin-top: 12px; }
+  .path .bar.whole { background: var(--track); border-radius: 0 3px 3px 0; }
+  .path .ppl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+  .path .ppl i { width: 14px; height: 14px; border-radius: 50%; background: var(--rule); }
+  .path > .ppl, .path .seg { margin-top: 12px; }
+  .path .seg { display: flex; gap: 2px; height: 16px; border-radius: 3px; overflow: hidden; }
+  .path .stats { margin-top: 12px; }
+  .path .stats .sw { margin-right: 6px; }
   .hb .n small { font-size: 13px; font-weight: 450; color: var(--sec); margin-left: 7px; }
   .bar { grid-column: 1 / -1; height: 10px; border-radius: 3px; overflow: hidden; display: flex; gap: 1px; background: var(--track); }
   .bar i { display: block; height: 100%; min-width: 2px; }
@@ -1025,13 +1034,48 @@
   }
   function allFirst(a) { return whole(a) && !(released(a) > sales().as_of) ? sum(sales().apps[a].days, "first") : null; }
 
+  // ---- from download to purchase ---------------------------------------------
+  // The same people at every step, by Apple's own ID for their copy of the game.
+  // Only the days that both Apple's reports and the count cover are drawn, so
+  // downloads and people who opened the game are the same days' people.
+  var FEW = 30;
+  function pathSpan(p) {
+    var s = sales(), from = p.countingSince == null ? null : iso(new Date(p.countingSince)), got = s && s.as_of && fetchedFrom("shotmaker"), to = got && (s.checked_back_to || got <= from) ? s.as_of : null;
+    var days = (p.byDownloadDay || []).filter(function (d) { return from && d.day >= from; }), late = to ? sum(days.filter(function (d) { return d.day > to; }), "opened") : 0;
+    if (to) days = days.filter(function (d) { return d.day <= to; });
+    var before = sum((p.byDownloadDay || []).filter(function (d) { return !from || d.day < from; }), "opened");
+    return { from: from, to: to, days: days, late: late, before: before, downloads: to && from <= to ? sum(s.apps.shotmaker.days.filter(function (d) { return d.d >= from && d.d <= to; }), "first") : null };
+  }
+  function pathSec(p, fn, paid) {
+    var x = pathSpan(p), t = {}, title = "Download to purchase", hear = p.lastHeardAt == null ? "None yet" : londonTime(p.lastHeardAt, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    ["opened", "hole", "round", "shop", "bought", "clubOnly", "coursesOnly", "both"].forEach(function (k) { t[k] = sum(x.days, k); });
+    var about = "The same people followed from downloading Shotmaker to buying something. It covers everyone who downloaded it on the days shown, and what they have done since. Someone counts as having opened the game when a copy from the App Store, version 1.0.5 or later, reports to Shotmaker's server. Each share is of everyone who opened the game. Playing and Buying stand apart because someone can buy without finishing a round. Bought something counts anyone who has joined the Club or bought a course. A refunded purchase is taken out, and someone who has since left the Club stays in. Downloads come from Apple's daily sales reports. People who turned off Usage figures in the game's Settings are left out, and so are test copies and your own phone.";
+    var table = { h: ["Figure", "Value"], r: [["Counting began", x.from ? dayShort(x.from) : "Not yet"], ["Last heard from a phone", hear], ["Downloaded before counting began, opened since", num(x.before)], ["Opened since Apple's last report", num(x.late)], ["Bought without being counted", num(p.boughtOutside || 0)]]
+      .concat(fn.signedIn == null ? [] : [["Players signed in with Game Center", num(fn.signedIn)]], paid == null ? [] : [["Paying Club members in Apple's reports", num(paid)]]) };
+    var head = (x.downloads == null ? [] : [["Downloads", num(x.downloads)]]).concat(!x.from || x.to && x.from > x.to ? [] : [["Downloaded", dayShort(x.from) + (x.to ? x.to === x.from ? "" : " to " + dayShort(x.to) : " to today")]]);
+    if (!t.opened) return sec("path", title, head, none(x.late ? "People have opened the game since Apple's last report. They appear here with the next one." : "The first people appear here once they open version 1.0.5 or later."), about, table);
+    var few = t.opened < FEW, dots = function (list) { return '<div class="ppl">' + list.map(function (d) { return ('<i' + (d.c ? ' style="background:' + d.c + '"' : "") + "></i>").repeat(d.n); }).join("") + "</div>"; };
+    var step = function (l, n) {
+      return '<div class="r"><span>' + l + '</span><span class="n">' + num(n) + (l === "Opened the game" ? "" : "<small>" + (few ? "of " + num(t.opened) : pct(n / t.opened)) + "</small>") + "</span>" +
+        (few ? dots([{ n: n, c: "var(--shot)" }, { n: t.opened - n }]) : '<div class="bar whole"><i style="width:' + (n / t.opened * 100).toFixed(1) + '%;background:var(--shot)"></i></div>') + "</div>";
+    };
+    var steps = function (h, rows) { return (h ? "<h3>" + h + "</h3>" : "") + '<div class="hb">' + rows.join("") + "</div>"; };
+    var kinds = [{ l: "Club only", n: t.clubOnly, c: "var(--shot)" }, { l: "Courses only", n: t.coursesOnly, c: "var(--shot-deep)" }, { l: "Both", n: t.both, c: "var(--ink)" }];
+    return sec("path", title, head, '<div class="path">' + steps("", [step("Opened the game", t.opened)]) +
+      steps("Playing", [step("Played a hole", t.hole), step("Finished a round", t.round)]) +
+      steps("Buying", [step("Opened the Club page", t.shop), step("Bought something", t.bought)]) +
+      (t.bought ? "<h3>What they bought</h3>" + (few ? dots(kinds) : '<div class="seg">' + kinds.map(function (k) { return k.n ? '<i style="flex:' + k.n + ";background:" + k.c + '"></i>' : ""; }).join("") + "</div>") +
+        '<div class="stats">' + kinds.map(function (k) { return '<div><div class="v fig">' + num(k.n) + '</div><div class="k"><i class="sw" style="background:' + k.c + '"></i>' + k.l + "</div></div>"; }).join("") + "</div>" : "") + "</div>", about, table);
+  }
+
   function shotmaker() {
     var sm = D.shotmaker || {}, sv = ok(sm.server) ? sm.server : null, rd = sv && sv.rounds || {}, cs = (rd.byCourse30d || []).filter(function (c) { return c.n; });
     var h = appCover("shotmaker", ["first", "proceeds", "purchases", "rounds"]);
     if (!sv) h += sec("play", "Players", "", none("Players and rounds start here once Shotmaker's own server is connected."), "Players and rounds come from Shotmaker's own server.");
     else {
       var gone = "Not available from Shotmaker's server yet.", pl = sv.players || {}, fn = sv.funnel || { signedIn: pl.total }, dl = allFirst("shotmaker"), p = paying("shotmaker");
-      if (dl || fn.signedIn) h += sec("fun", "Downloads and players", (fn.signedIn ? [["Players who finished a round", pct(fn.played / fn.signedIn)]] : []).concat(dl && p != null ? [["Download to Club", pct(p / dl)]] : [], fn.signedIn == null ? [] : own()),
+      if (sv.path && sum(sv.path.byDownloadDay || [], "opened")) h += pathSec(sv.path, fn, p);
+      else if (dl || fn.signedIn) h += sec("fun", "Downloads and players", (fn.signedIn ? [["Players who finished a round", pct(fn.played / fn.signedIn)]] : []).concat(dl && p != null ? [["Download to Club", pct(p / dl)]] : [], fn.signedIn == null ? [] : own()),
         reach([{ l: "Downloads", n: dl, apple: true }, { l: "Players signed in with Game Center", n: fn.signedIn }, { l: "Players who finished a round", n: fn.played }, { l: "Paying Club members", n: p, apple: true }], "var(--shot)"),
         "Everyone so far, not only the period chosen above. " + SOURCES + "Players are counted live by Shotmaker's own server when they sign in with Game Center. So players can be higher than downloads for a day or two after a new download, or when a test copy of the game signs in. Someone who never goes online is counted as a download only." + (fn.signedIn == null ? "" : own(true)));
       else h += sec("fun", "Downloads and players", "", none(fn.signedIn == null ? gone : "The first players will appear here."), "");
@@ -1081,7 +1125,7 @@
     var from = "These figures come from the messages Apple sends Shotmaker's server when a membership changes. ";
     if (!cl) return sec("club", "Club members", "", none("Not available from Shotmaker's server yet."), from);
     var m = cl.last30d || {}, ev = cl.recent || [], n = function (k) { return m[k] || 0; }, stamp = { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" };
-    var about = from + "A member who joined before those messages were switched on is counted from their next renewal, so this can be lower than Paying Club members in Downloads and players, which comes from Apple's sales reports. Renewal switched off means the member keeps the Club until the paid time ends and then leaves. Payment trouble is a renewal that Apple could not charge and is still trying. Purchases made in testing are never counted here.";
+    var about = from + "A member who joined before those messages were switched on is counted from their next renewal, so this can be lower than the paying Club members in Apple's sales reports. Renewal switched off means the member keeps the Club until the paid time ends and then leaves. Payment trouble is a renewal that Apple could not charge and is still trying. Purchases made in testing are never counted here.";
     var facts = [["Last message from Apple", cl.lastHeardAt ? londonTime(cl.lastHeardAt, stamp) : "None yet"]].concat(cl.lastTestAt ? [["Last connection test", londonTime(cl.lastTestAt, stamp)]] : [], cl.familyShared ? [["Members through Family Sharing", num(cl.familyShared)]] : [], [["Messages from testing in 30 days", num(cl.sandbox30d || 0)]]);
     var table = { h: ["Figure", "Value"], r: (cl.byProduct || []).map(function (p) { return [clubProduct(p.productId), num(p.n)]; }).concat(facts) };
     if (!cl.members && !cl.paymentTrouble && !ev.length) return sec("club", "Club members", [["Members", "0"]], none(cl.lastHeardAt ? "The first member will appear here." : "The first member will appear here. Apple has not sent a message yet."), about, table);
