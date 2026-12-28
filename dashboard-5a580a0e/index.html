@@ -106,6 +106,9 @@
   .hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   .hd button { flex: none; width: 32px; height: 32px; margin: -4px -7px 0 0; display: grid; place-items: center; color: var(--sec); }
   .hd svg { width: 19px; height: 19px; }
+  .q { display: inline-grid; place-items: center; width: 32px; height: 32px; margin: -12px -8px -12px -5px; vertical-align: middle; position: relative; top: -1px; color: var(--sec); }
+  .q svg { width: 15px; height: 15px; }
+  .nb { white-space: nowrap; }
   .kf { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 5px; font-size: 14px; color: var(--sec); }
   .kf b { color: var(--ink); font-weight: 600; margin-left: 5px; }
   .find { color: var(--sec); margin-top: 3px; max-width: 52ch; text-wrap: pretty; }
@@ -221,6 +224,9 @@
   #sheet h3 { font-size: 20px; font-weight: 600; }
   #sheet p { margin-top: 8px; color: var(--sec); }
   #sheet table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 14px; }
+  #sheet table.from { margin-top: 14px; }
+  #sheet .from th { text-align: left; font-weight: 400; vertical-align: top; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--rule); font-size: 14px; white-space: nowrap; }
+  #sheet .from td { color: var(--ink); }
   #sheet th { text-align: right; font-weight: 600; color: var(--sec); padding: 6px 0; border-bottom: 1.5px solid var(--ink); font-size: 13px; }
   #sheet td { text-align: right; padding: 10px 0; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--rule); }
   #sheet th:first-child, #sheet td:first-child { text-align: left; }
@@ -770,10 +776,90 @@
     };
   }
 
+  // ---- what each figure is and where it comes from --------------------------
+  // Each source gives its name and how up to date its figures are.
+  var FROM = {
+    apple: "Apple's App Store sales reports", shot: "Shotmaker's own server", gift: "The Gift Planner's own server",
+    club: "Messages Apple sends to Shotmaker's server", git: "GitHub", store: "The App Store", bill: "Anthropic's billing",
+    use: "The Gift Planner's own record of its AI requests"
+  };
+  function origin(src, span) {
+    var a = src === "apple", s = sales(), t = londonTime(D.generated_at, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    return [["Comes from", FROM[src]]].concat(span ? [["Covers", span]] : [],
+      a ? s ? [["Counted up to", dayLong(s.as_of)], ["Updated", "Once a day, a day or two behind"]] : [] : [["Counted up to", t], ["Updated", "Each time this page refreshes"]]);
+  }
+  var EVER = "Everything since release", D30 = "The last 30 days", NOW = "Now";
+  // Keyed by the figure's label, or by the row's own key where one label is used
+  // for two figures. Each entry is the source, the time it covers and its meaning.
+  var FIGS = {
+    "Downloads": ["apple", EVER, "People who downloaded Shotmaker from the App Store for the first time. Updates and repeat downloads by the same person are left out. Copies from TestFlight are not in Apple's reports."],
+    "Players signed in with Game Center": ["shot", EVER, "People whose game has signed in to Shotmaker's server with their Game Center account. Copies from TestFlight and copies opened by Apple's reviewers are counted too, and Apple's download figure runs a day or two behind this one. That is why it can be higher than Downloads."],
+    "Players who finished a round": ["shot", EVER, "Signed-in players who have sent at least one finished round: handicap, daily challenge, match or tournament. Practice rounds are never sent, so a player who has only practised is not counted."],
+    "Paying Club members": ["apple", NOW, "People with a paid Shotmaker Club membership, monthly or yearly."],
+    "Players seen in 7 days": ["shot", "The last 7 days", "Signed-in players whose game has been in touch with Shotmaker's server in the last 7 days. Copies from TestFlight and from Apple's reviewers are counted."],
+    "Matches open now": ["shot", NOW, "Online matches by code or link that can still be played. Matches on one device or on connected devices are not counted, because they never reach the server."],
+    "In this week's tournament": ["shot", "This week's tournament", "Players who have entered the tournament now under way."],
+    "Tournament under way": ["shot", NOW, "Whether a tournament is being played now. While one is, this shows how many players have entered."],
+    "Back a week after joining": ["shot", "Players who joined 7 to 37 days ago", "The share of those players whose game was in touch with the server again a week or more after they joined."],
+    "Handicap": ["shot", EVER, "Finished rounds that count towards a player's handicap."],
+    "Daily challenge": ["shot", EVER, "Attempts at the hole of the day that counted for the board. Practice at the hole is not counted."],
+    "Match": ["shot", EVER, "Finished rounds played in an online match, one for each player."],
+    "Tournament": ["shot", EVER, "Finished tournament rounds. One player can finish up to four in a week."],
+    "Members": ["club", NOW, "People whose Club membership of this kind is paid up now. The percentage is its share of all members."],
+    "Members switching off": ["club", NOW, "Members who have switched off renewal. They keep the Club until the time they have paid for ends, and then leave."],
+    "Payment trouble": ["club", NOW, "Members whose renewal Apple could not charge and is still trying to collect."],
+    "Joined": ["club", D30, "New Club memberships, and people who came back after leaving."],
+    "Renewed": ["club", D30, "Memberships that renewed for another month or year, including those paid after a failed payment."],
+    "Courses bought": ["club", D30, "Courses bought one at a time, without joining the Club."],
+    "Renewal switched off": ["club", D30, "Times a member switched off renewal. They may since have switched it back on."],
+    "Payments failed": ["club", D30, "Times Apple could not take a renewal payment. Many are collected later and then count as Renewed."],
+    "Memberships ended": ["club", D30, "Memberships that ran out and were not renewed."],
+    "Refunds": ["club", D30, "Memberships and courses that Apple refunded."],
+    "Downloads in 180 days": ["apple", "The last 180 days", "People who downloaded the Gift Planner for the first time. Updates and repeat downloads by the same person are left out."],
+    "Accounts": ["gift", EVER, "People who have created an account in the app. An account is optional, so some people use the app without one. Your own test accounts are left out."],
+    "Accounts with Premium": ["gift", NOW, "Accounts whose Premium subscription has not run out. Your own test accounts are left out."],
+    "New accounts in 30 days": ["gift", D30, "Accounts created in the last 30 days. Your own test accounts are left out."],
+    "Premium lapsed": ["gift", NOW, "Accounts that had Premium and whose subscription has since run out."],
+    "Phones that take notifications": ["gift", NOW, "Phones and iPads signed in to an account where notifications are allowed. One account can have several. Your own test devices are left out."],
+    "Paying monthly": ["gift", NOW, "Accounts with a Premium subscription that renews each month. Test purchases are left out."],
+    "Paying yearly": ["gift", NOW, "Accounts with a Premium subscription that renews each year. Test purchases are left out."],
+    "Credit left": ["bill", NOW, "Money left to spend on the AI behind gift suggestions. It is the last balance you recorded less everything billed since, so it is wrong after a top-up until the balance is recorded again."],
+    "Spent in 30 days": ["bill", D30, "What Anthropic billed, in dollars, for the AI behind gift suggestions."],
+    "Requests in 30 days": ["use", D30, "Times the app asked the AI for something, such as gift suggestions."],
+    "Requests that failed": ["use", D30, "The share of those requests that came back with an error."],
+    "Average wait": ["use", D30, "How long the AI took to answer, on average."],
+    "Suggestions this month": ["use", "This calendar month", "Times the app asked the AI for gift suggestions."],
+    "Of the database used": ["gift", NOW, "How much of the storage in the Supabase plan is taken up. At 70% it is time to upgrade the plan."],
+    "Callers being slowed down": ["gift", "The last two minutes", "Callers sending the server far more requests than a person would. A few are harmless. Five or more raise an alert, because it may be misuse."],
+    "Waiting on you": ["git", NOW, "Open issues that need you: plans to approve and fixes to test."],
+    "Being built": ["git", NOW, "Open issues you have approved, and those you sent back with changes."],
+    "Open in all": ["git", NOW, "Every issue still open for this app, whatever its stage."],
+    "both first": ["apple", "", "People who downloaded each app for the first time. Updates and repeat downloads by the same person are left out."],
+    "both proceeds": ["apple", "", "What Apple expects to pay you after its commission and local tax, converted to pounds."],
+    "both each": ["apple", "", "Proceeds divided by downloads in the same days. People who downloaded earlier and paid in these days raise it."],
+    "both rating": ["store", NOW, "The average star rating in the United Kingdom and United States stores. An app with no ratings yet shows a dash."],
+    "To plan": ["git", NOW, "Issues waiting for a plan to be written."],
+    "Plans to approve": ["git", NOW, "Issues whose plan is waiting for your yes."],
+    "Fixes to test": ["git", NOW, "Issues that are built and waiting for you to try them."],
+    "Sent back": ["git", NOW, "Issues you tested and sent back with changes."],
+    "both built": ["git", NOW, "Issues you have approved that are being worked on."]
+  };
+  // Where a whole section's figures come from, for the section's own sheet.
+  var SECS = {
+    subs: ["gift", NOW], giving: ["gift", EVER], ai: ["bill", ""], health: ["gift", NOW], iss: ["git", ""], club: ["club", NOW], clubmoves: ["club", D30], clubnew: ["club", ""],
+    course: ["shot", D30], where: ["apple", ""], prod: ["apple", ""], kind: ["shot", EVER], rate: ["store", NOW], pipe: ["git", NOW], age: ["git", NOW], list: ["git", NOW]
+  };
+  // A figure's label with its small i, kept on the line of the last word. A
+  // label with no entry has none.
+  function q(label, key) {
+    var k = key || label, at = label.lastIndexOf(" ") + 1;
+    return !FIGS[k] ? esc(label) : esc(label.slice(0, at)) + '<span class="nb">' + esc(label.slice(at)) + '<button class="q" data-fig="' + esc(k) + '" data-name="' + esc(label) + '" aria-label="About ' + esc(label) + '">' + I.info + "</button></span>";
+  }
+
   // ---- building blocks -----------------------------------------------------
   var figures = function (f) { return f.map(function (x) { return "<span>" + esc(x[0]) + "<b>" + esc(x[1]) + "</b></span>"; }).join(""); };
   function sec(id, title, find, inner, about, table) {
-    sheets[id] = { t: title, b: about, table: table };
+    sheets[id] = { t: title, b: about, table: table, from: SECS[id] };
     return '<section class="sec"><div class="hd"><h2>' + esc(title) + "</h2>" +
       (about ? '<button data-sheet="' + id + '" aria-label="About ' + esc(title) + '">' + I.info + "</button>" : "") + "</div>" +
       (find && find.length ? '<div class="kf">' + figures(find) + "</div>" : "") + inner + "</section>";
@@ -783,7 +869,7 @@
     var mx = 0; rows.forEach(function (r) { mx = Math.max(mx, r.n); });
     return '<div class="hb">' + rows.map(function (r) {
       var parts = r.parts || [{ n: r.n, c: r.c }];
-      return '<div class="r"><span>' + esc(r.l) + '</span><span class="n">' + f(r.n) + (r.s ? "<small>" + esc(r.s) + "</small>" : "") + '</span><div class="bar">' +
+      return '<div class="r"><span>' + q(r.l, r.k) + '</span><span class="n">' + f(r.n) + (r.s ? "<small>" + esc(r.s) + "</small>" : "") + '</span><div class="bar">' +
         parts.map(function (p) { return p.n ? '<i style="width:' + (p.n / (mx || 1) * 100).toFixed(1) + "%;background:" + p.c + '"></i>' : ""; }).join("") + "</div></div>";
     }).join("") + "</div>";
   }
@@ -815,11 +901,11 @@
       rows.filter(function (r) { return r.g != null || r.s != null; }).map(function (r) {
         var mx = r.max || Math.max(r.g || 0, r.s || 0) || 1;
         var side = function (v, o, c) { return '<div class="h"><span class="t">' + (v ? '<i style="width:' + (v / mx * 100).toFixed(1) + "%;background:" + c + '"></i>' : "") + '</span><b class="' + (v != null && (o == null || v >= o || r.f(v) === r.f(o)) ? "top" : "") + '">' + (v == null ? "–" : r.f(v)) + "</b></div>"; };
-        return '<div class="vs"><div class="l">' + esc(r.l) + '</div><div class="g">' + side(r.g, r.s, "var(--gift)") + side(r.s, r.g, "var(--shot)") + "</div></div>";
+        return '<div class="vs"><div class="l">' + q(r.l, r.k) + '</div><div class="g">' + side(r.g, r.s, "var(--gift)") + side(r.s, r.g, "var(--shot)") + "</div></div>";
       }).join("");
   }
   var stats = function (rows) {
-    return '<div class="stats' + (rows.length === 4 || rows.length === 2 ? " two" : "") + '">' + rows.map(function (r) { return '<div><div class="v fig">' + r[0] + '</div><div class="k">' + esc(r[1]) + "</div></div>"; }).join("") + "</div>";
+    return '<div class="stats' + (rows.length === 4 || rows.length === 2 ? " two" : "") + '">' + rows.map(function (r) { return '<div><div class="v fig">' + r[0] + '</div><div class="k">' + q(r[1], r[2]) + "</div></div>"; }).join("") + "</div>";
   };
 
   // ---- shared sections -----------------------------------------------------
@@ -849,6 +935,7 @@
   function whenSec(app, grid, title, noun, about) {
     if (!grid || !grid.length) return "";
     var t = add(grid.map(add));
+    SECS.when = [app === "gift" ? "gift" : "shot", D30];
     if (t < 20) return sec("when", title, "", none("The pattern of the week appears here after about 20 " + noun + "."), about);
     whenGrid = grid;
     return sec("when", title, whenFigures(grid), chart(clock(grid, APPS[app].c), title).replace('role="img"', 'role="group"'), about,
@@ -940,7 +1027,7 @@
     scrub = {};
     var draw = dayColumns(apps, m, scrub);
     scrub.apps = apps; scrub.m = m;
-    sheets.main = { t: METRICS[m].l, b: METRICS[m].b + (m === "rounds" ? own(true) : ""), table: { h: ["Day"].concat(apps.map(function (a) { return APPS[a].name; })), r: scrub.days.slice().reverse().map(function (d) { return [dayLong(d.d)].concat(d.vs.map(METRICS[m].f)); }) } };
+    sheets.main = { t: METRICS[m].l, b: METRICS[m].b + (m === "rounds" ? own(true) : ""), from: [{ sales: "apple", rounds: "shot", gifts: "gift" }[METRICS[m].src], ""], table: { h: ["Day"].concat(apps.map(function (a) { return APPS[a].name; })), r: scrub.days.slice().reverse().map(function (d) { return [dayLong(d.d)].concat(d.vs.map(METRICS[m].f)); }) } };
     return h + '<div class="read" id="read"></div><div class="mainchart" id="mainchart">' + chart(draw, METRICS[m].l + " by day") + "</div>";
   }
   function readout(i) {
@@ -973,17 +1060,21 @@
     if (rows.length) {
       var up = rows.filter(function (r) { return r.p >= .005; }).length, down = rows.filter(function (r) { return r.p <= -.005; }).length;
       h += sec("moved", "Change", [["Up", num(up)], ["Down", num(down)], ["Compared with", "previous " + period + " days"]], changes(rows),
-        "Each figure in the period chosen above, beside the same number of days before it. The bar shows how far the figure moved. A bar to the right of the line is a rise and a bar to the left is a fall. The biggest change in each app comes first." + (rows.some(function (r) { return r.m === "rounds"; }) ? own(true).replace(" Your", " In Shotmaker's rounds, your") : ""),
+        "Each figure in the period chosen above, beside the same number of days before it. The bar shows how far the figure moved. A bar to the right of the line is a rise and a bar to the left is a fall. The biggest change in each app comes first. Proceeds, downloads and purchases come from Apple's App Store sales reports. Gifts and rounds come from each app's own server." + (rows.some(function (r) { return r.m === "rounds"; }) ? own(true).replace(" Your", " In Shotmaker's rounds, your") : ""),
         { h: ["Figure", "Before", "Now"], r: rows.map(function (r) { return [r.l, METRICS[r.m].f(r.c.prev), METRICS[r.m].f(r.c.cur)]; }) });
     }
     var tot = function (a, m) { return windowOf(a, m, period, 0).total; };
     var rt = KEYS.map(function (a) { return rating(storeOf(a)); });
+    ["both first", "both proceeds", "both each"].forEach(function (k) { FIGS[k][1] = "The last " + period + " days chosen above"; });
+    var seen = sales() && KEYS.some(function (a) { return sales().apps[a] && sales().apps[a].paying != null; });
+    FIGS["both paying"] = seen ? ["apple", NOW, "People with a paid subscription that has not run out: Premium in the Gift Planner and the Club in Shotmaker."]
+      : ["gift", NOW, "Accounts with Premium that has not run out. Shotmaker shows a dash, because its paying members are counted under Club members on its own page."];
     h += sec("apps", "App comparison", "", versus([
-      { l: "Downloads", g: tot("gift", "first"), s: tot("shotmaker", "first"), f: num },
-      { l: "Proceeds", g: tot("gift", "proceeds"), s: tot("shotmaker", "proceeds"), f: gbp },
-      { l: "Proceeds per download", g: per(tot("gift", "proceeds"), tot("gift", "first")), s: per(tot("shotmaker", "proceeds"), tot("shotmaker", "first")), f: gbp },
-      { l: "Paying now", g: paying("gift"), s: paying("shotmaker"), f: num },
-      { l: "Rating out of 5", g: rt[0] && rt[0].v, s: rt[1] && rt[1].v, max: 5, f: function (v) { return v.toFixed(1); } }
+      { l: "Downloads", k: "both first", g: tot("gift", "first"), s: tot("shotmaker", "first"), f: num },
+      { l: "Proceeds", k: "both proceeds", g: tot("gift", "proceeds"), s: tot("shotmaker", "proceeds"), f: gbp },
+      { l: "Proceeds per download", k: "both each", g: per(tot("gift", "proceeds"), tot("gift", "first")), s: per(tot("shotmaker", "proceeds"), tot("shotmaker", "first")), f: gbp },
+      { l: "Paying now", k: "both paying", g: paying("gift"), s: paying("shotmaker"), f: num },
+      { l: "Rating out of 5", k: "both rating", g: rt[0] && rt[0].v, s: rt[1] && rt[1].v, max: 5, f: function (v) { return v.toFixed(1); } }
     ]), "The two apps on the same measures in the period chosen above. Paying now counts active subscriptions. Tap an app's name to open its page.");
     var ai = D.ai && D.ai.ok !== false && D.ai.last30 ? D.ai.last30.cost_gbp : null, g30 = null, s30 = null, keep = period;
     if (ai != null) {
@@ -993,7 +1084,7 @@
         h += sec("money", "Proceeds and AI cost", [["Period", "last 30 days"]],
           chart(left > 0 && ai > 0 && !(g30 < 0) && !(s30 < 0) ? flow([{ l: "Gift Planner", v: g30 || 0, c: "var(--gift)" }, { l: "Shotmaker", v: s30 || 0, c: "var(--shot)" }], [{ l: "Left over", v: left, c: "var(--ink)" }, { l: "AI cost", v: ai, c: "var(--cost)" }])
             : waterfall([{ l: "Gift Planner proceeds", v: g30, c: "var(--gift)" }, { l: "Shotmaker proceeds", v: s30, c: "var(--shot)" }, { l: "AI cost", v: -ai, c: "var(--cost)" }, { l: "Left over", v: left, total: true, c: "var(--ink)" }].filter(function (r) { return r.v != null; })), "Proceeds less AI cost"),
-          "Always the last 30 days. The width of each band is its share of the money. AI cost is what the Gift Planner's suggestions cost to run, in pounds. Hosting, Apple's yearly fee and other bills are not included.");
+          "Always the last 30 days. The width of each band is its share of the money. AI cost is what the Gift Planner's suggestions cost to run, in pounds. Proceeds come from Apple's App Store sales reports, and AI cost from the Gift Planner's own record of its AI requests. Hosting, Apple's yearly fee and other bills are not included.");
       }
     }
     h += whereSec(KEYS);
@@ -1033,7 +1124,7 @@
       var gone = "Not available from Shotmaker's server yet.", pl = sv.players || {}, fn = sv.funnel || { signedIn: pl.total }, dl = allFirst("shotmaker"), p = paying("shotmaker");
       if (dl || fn.signedIn) h += sec("fun", "Downloads and players", (fn.signedIn ? [["Players who finished a round", pct(fn.played / fn.signedIn)]] : []).concat(dl && p != null ? [["Download to Club", pct(p / dl)]] : [], fn.signedIn == null ? [] : own()),
         reach([{ l: "Downloads", n: dl, apple: true }, { l: "Players signed in with Game Center", n: fn.signedIn }, { l: "Players who finished a round", n: fn.played }, { l: "Paying Club members", n: p, apple: true }], "var(--shot)"),
-        "Everyone so far, not only the period chosen above. " + SOURCES + "Players are counted live by Shotmaker's own server when they sign in with Game Center. So players can be higher than downloads for a day or two after a new download, or when a test copy of the game signs in. Someone who never goes online is counted as a download only." + (fn.signedIn == null ? "" : own(true)));
+        "Everyone so far, not only the period chosen above. " + SOURCES + "Players are counted live by Shotmaker's own server when they sign in with Game Center. So players can be higher than downloads for a day or two after a new download, or when a test copy of the game signs in. Someone who never goes online is counted as a download only. Players who finished a round is given as a share of the players signed in." + (dl && p != null ? " Download to Club is paying members as a share of downloads." : "") + (fn.signedIn == null ? "" : own(true)));
       else h += sec("fun", "Downloads and players", "", none(fn.signedIn == null ? gone : "The first players will appear here."), "");
       h += clubSecs(sv.club);
       if (cs.length) {
@@ -1081,13 +1172,13 @@
     var from = "These figures come from the messages Apple sends Shotmaker's server when a membership changes. ";
     if (!cl) return sec("club", "Club members", "", none("Not available from Shotmaker's server yet."), from);
     var m = cl.last30d || {}, ev = cl.recent || [], n = function (k) { return m[k] || 0; }, stamp = { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" };
-    var about = from + "A member who joined before those messages were switched on is counted from their next renewal, so this can be lower than Paying Club members in Downloads and players, which comes from Apple's sales reports. Renewal switched off means the member keeps the Club until the paid time ends and then leaves. Payment trouble is a renewal that Apple could not charge and is still trying. Purchases made in testing are never counted here.";
+    var about = from + "A member who joined before those messages were switched on is counted from their next renewal." + (paying("shotmaker") != null ? " So this can be lower than Paying Club members in Downloads and players, which comes from Apple's sales reports." : "") + " Renewal switched off means the member keeps the Club until the paid time ends and then leaves. Payment trouble is a renewal that Apple could not charge and is still trying. Purchases made in testing are never counted here.";
     var facts = [["Last message from Apple", cl.lastHeardAt ? londonTime(cl.lastHeardAt, stamp) : "None yet"]].concat(cl.lastTestAt ? [["Last connection test", londonTime(cl.lastTestAt, stamp)]] : [], cl.familyShared ? [["Members through Family Sharing", num(cl.familyShared)]] : [], [["Messages from testing in 30 days", num(cl.sandbox30d || 0)]]);
     var table = { h: ["Figure", "Value"], r: (cl.byProduct || []).map(function (p) { return [clubProduct(p.productId), num(p.n)]; }).concat(facts) };
     if (!cl.members && !cl.paymentTrouble && !ev.length) return sec("club", "Club members", [["Members", "0"]], none(cl.lastHeardAt ? "The first member will appear here." : "The first member will appear here. Apple has not sent a message yet."), about, table);
     var h = sec("club", "Club members", [["Members", num(cl.members)]],
-      (cl.members ? hbars((cl.byProduct || []).map(function (p) { return { l: clubProduct(p.productId), n: p.n, s: pct(p.n / cl.members), c: "var(--shot)" }; }), num) : none("No one is in the Club now.")) +
-      stats([[num(cl.renewalOff), "Renewal switched off"], [cl.paymentTrouble ? '<span class="hot">' + num(cl.paymentTrouble) + "</span>" : "0", "Payment trouble"]]), about, table);
+      (cl.members ? hbars((cl.byProduct || []).map(function (p) { return { l: clubProduct(p.productId), k: "Members", n: p.n, s: pct(p.n / cl.members), c: "var(--shot)" }; }), num) : none("No one is in the Club now.")) +
+      stats([[num(cl.renewalOff), "Renewal switched off", "Members switching off"], [cl.paymentTrouble ? '<span class="hot">' + num(cl.paymentTrouble) + "</span>" : "0", "Payment trouble"]]), about, table);
     var rows = [["Joined", n("started") + n("resubscribed"), 1, n("resubscribed") ? num(n("resubscribed")) + " rejoined" : ""], ["Renewed", n("renewed") + n("recovered"), 1, n("recovered") ? num(n("recovered")) + " after a failed payment" : ""], ["Courses bought", n("coursesBought"), 1], ["Renewal switched off", n("renewalOff")], ["Payments failed", n("failedPayment")], ["Memberships ended", n("expired")], ["Refunds", n("refunds")]];
     var key = '<div class="keys ck"><span><i class="sw" style="background:var(--shot)"></i>Gained or kept</span><span><i class="sw" style="background:var(--cost)"></i>Lost or at risk</span></div>';
     var money = function (list, l) { return (list || []).map(function (x) { return [l + " " + x.currency, price(x.milli, x.currency)]; }); };
@@ -1111,14 +1202,14 @@
     var u = ok(D.users) ? D.users : null, ac = ok(D.activity) ? D.activity : null, ai = ok(D.ai) ? D.ai : null, dl = allFirst("gift");
     if (u) h += sec("fun", "Downloads and accounts", u.total ? [["Account to Premium", pct(u.premium_active / u.total)]] : "", reach([{ l: "Downloads in 180 days", n: dl, apple: true }, { l: "Accounts", n: u.total }, { l: "Accounts with Premium", n: u.premium_active }], "var(--gift)") +
       stats([["+" + num(u.new_30d), "New accounts in 30 days"], [num(u.premium_lapsed), "Premium lapsed"], [num(u.devices), "Phones that take notifications"]]),
-      "Downloads come from Apple's daily sales reports, which run a day or two behind. Accounts are counted live by the app's own server, so the two are not steps of one another. An account is optional, so some people use the app without one. Your own test accounts are left out" + (u.test ? ": " + num(u.test.users) + " are hidden." : "."));
+      "Downloads come from Apple's daily sales reports, which run a day or two behind. Accounts are counted live by the app's own server, so the two are not steps of one another. An account is optional, so some people use the app without one. Account to Premium is the share of accounts that have Premium now. Your own test accounts are left out" + (u.test ? ": " + num(u.test.users) + " are hidden." : "."));
     var rv = ok(D.revenue) && D.revenue.est_mrr != null ? D.revenue : null;
     if (rv) h += sec("subs", "Subscriptions", rv.active_annual + rv.active_monthly ? [["Subscribers", num(rv.active_annual + rv.active_monthly)], ["Paying yearly", pct(rv.active_annual / (rv.active_annual + rv.active_monthly))]] : "", hbars([{ l: "Paying monthly", n: rv.active_monthly, c: "var(--gift)" }, { l: "Paying yearly", n: rv.active_annual, c: "var(--gift)" }], num),
       "Subscribers counted from the app's own records. Test purchases are left out. What they earn is in Proceeds, which comes from Apple's reports.");
     if (ac) {
       var b = ac.by_type || {};
       h += sec("giving", "Gifts", b.gift_added ? [["Added to given", pct((b.gift_given || 0) / b.gift_added)]] : "", b.gift_added ? funnel([{ l: "Gifts added", n: b.gift_added }, { l: "Bought", n: b.gift_purchased }, { l: "Given", n: b.gift_given }], "var(--gift)") : none("The first gifts will appear here."),
-        "Every gift since release, on every device. No names or details are collected, only counts.");
+        "Gifts added to a list, then marked as bought, then marked as given. Every gift since release, on every device. No names or details are collected, only counts.");
       h += whenSec("gift", ac.byHour, "Activity by hour", "events", "Gifts added, bought and given by hour and by day over the last 30 days, in London time. The clock runs from midnight at the top, and the longest wedge is the busiest hour. The columns are each day's share of the week. Tap a day to see its hours alone, and tap it again to go back to all seven days together. Tap an hour to see its count in the middle.");
     }
     if (ai) {
@@ -1126,7 +1217,7 @@
       var usd = function (v) { return v == null ? "–" : "$" + (v >= 100 ? Math.round(v) : Number(v).toFixed(2)); };
       h += sec("ai", "AI cost", days != null ? [["Days of credit left", num(days)]] : "",
         (cr ? '<div class="meter" role="img" aria-label="Credit left"><i style="width:' + Math.max(0, Math.min(100, cr.remaining / cr.baseline * 100)).toFixed(1) + "%;background:var(--cost)" + '"></i></div>' : "") +
-        stats([[cr ? usd(cr.remaining) : "–", cr ? "Credit left of " + usd(cr.baseline) : "Credit left"], [usd(ai.actuals && ai.actuals.connected ? ai.actuals.cost_30d : sum(l.cost_by_day, "v")), "Spent in 30 days"], [num(l.requests), "Requests in 30 days"], [pct(l.requests ? l.errors / l.requests : 0), "Requests that failed"], [l.avg_ms != null ? (l.avg_ms / 1000).toFixed(1) + "s" : "–", "Average wait"], [num(ai.month && ai.month.suggestions), "Suggestions this month"]]),
+        stats([[cr ? usd(cr.remaining) : "–", cr ? "Credit left of " + usd(cr.baseline) : "Credit left", "Credit left"], [usd(ai.actuals && ai.actuals.connected ? ai.actuals.cost_30d : sum(l.cost_by_day, "v")), "Spent in 30 days"], [num(l.requests), "Requests in 30 days"], [pct(l.requests ? l.errors / l.requests : 0), "Requests that failed"], [l.avg_ms != null ? (l.avg_ms / 1000).toFixed(1) + "s" : "–", "Average wait"], [num(ai.month && ai.month.suggestions), "Suggestions this month"]]),
         "Anthropic bills in dollars. The credit left is worked out from the last balance you recorded less everything billed since, so it drifts after a top-up until the balance is recorded again.");
     }
     h += productsSec("gift") + whereSec(["gift"]) + ratingSec(D.appstore);
@@ -1144,7 +1235,7 @@
     if (list.length) h += sec("age", "Open work by age", [["Oldest", num(list[0].age) + (list[0].age === 1 ? " day" : " days")]], chart(bands(bk), "Waiting work by age") + '<div class="keys" style="margin-top:10px;font-size:13.5px;color:var(--sec)">' + KEYS.map(function (a) { return '<span><i class="sw" style="background:' + APPS[a].c + '"></i>' + APPS[a].name + "</span>"; }).join("") + "</div>", "Age is counted from the day the issue was opened.");
     h += sec("pipe", "Open work by stage", "", versus([["To plan", "ready"], ["Plans to approve", "planned"], ["Being built", "approved"], ["Fixes to test", "review"], ["Sent back", "changes-needed"]].map(function (s, _, all) {
       var mx = 1; all.forEach(function (x) { KEYS.forEach(function (a) { mx = Math.max(mx, stage(a, x[1])); }); });
-      return { l: s[0], g: stage("gift", s[1]), s: stage("shotmaker", s[1]), f: num, max: mx };
+      return { l: s[0], k: s[1] === "approved" ? "both built" : "", g: stage("gift", s[1]), s: stage("shotmaker", s[1]), f: num, max: mx };
     })), "Every open issue in both apps by the stage it has reached. Plans to approve and fixes to test are yours.");
     h += sec("list", "Open work", "", '<div id="list">' + listHtml(list) + "</div>", "Oldest first. Tap one to open it on GitHub.");
     return h + "</div>";
@@ -1173,10 +1264,10 @@
       return '<button data-go="' + p[0] + '"' + (page === p[0] ? ' aria-current="page"' : "") + '><span class="ic">' + p[2] + "</span>" + p[1] + (p[0] === "actions" && t ? '<span class="cnt">' + num(t) + "</span>" : "") + "</button>";
     }).join("");
   }
-  function openSheet(id) {
-    var s = sheets[id]; if (!s) return;
+  function openSheet(id, f) {
+    var s = f ? { t: f.name, b: f.is[2], from: f.is } : sheets[id]; if (!s) return;
     $("sheetTitle").textContent = s.t;
-    $("sheetBody").innerHTML = "<p>" + esc(s.b) + "</p>" + (s.table ? "<table><tr>" + s.table.h.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr>" + s.table.r.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>" : "");
+    $("sheetBody").innerHTML = "<p>" + esc(s.b) + "</p>" + (s.from ? '<table class="from">' + origin(s.from[0], s.from[1]).map(function (r) { return "<tr><th>" + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>"; }).join("") + "</table>" : "") + (s.table ? "<table><tr>" + s.table.h.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr>" + s.table.r.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>" : "");
     $("sheet").scrollTop = 0; $("dim").classList.add("on"); $("sheet").classList.add("on"); $("sheetclose").focus();
   }
   function closeSheet() { $("dim").classList.remove("on"); $("sheet").classList.remove("on"); }
@@ -1210,6 +1301,7 @@
     var el = e.target.closest("button"); if (!el) return;
     var g = function (a) { return el.getAttribute("data-" + a); };
     if (el.id === "refresh") return load(true);
+    if (g("fig")) return openSheet("", { name: g("name"), is: FIGS[g("fig")] });
     if (g("sheet")) return openSheet(g("sheet"));
     if (g("with")) { filt = g("with"); showAll = false; }
     if (g("go")) { page = g("go"); pick = { d: null, h: null }; spot = { v: "world", c: null }; return render(true); }
