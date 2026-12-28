@@ -807,8 +807,9 @@
   // Figures from Apple and from our own servers side by side. They are counted
   // apart and up to different days, so no step is drawn as a share of another.
   var SOURCES = "Downloads and paying members come from Apple's daily sales reports, which run a day or two behind and count each person's first download. ";
+  var latest = function () { return sales() && sales().as_of ? " Apple's latest report is for " + dayShort(sales().as_of) + "." : ""; };
   function reach(rows, c) {
-    return hbars(rows.filter(function (r) { return r.n != null; }).map(function (r) { return { l: r.l, n: r.n, s: r.apple ? "to " + dayShort(sales().as_of) : "live", c: c }; }), num);
+    return hbars(rows.filter(function (r) { return r.n != null; }).map(function (r) { return { l: r.l, n: r.n, c: c }; }), num);
   }
   function versus(rows) {
     return '<div class="duo">' + KEYS.map(function (a) { return '<button data-go="' + a + '"><i class="sw" style="background:' + APPS[a].c + '"></i>' + APPS[a].name + "</button>"; }).join("") + "</div>" +
@@ -1032,8 +1033,8 @@
     else {
       var gone = "Not available from Shotmaker's server yet.", pl = sv.players || {}, fn = sv.funnel || { signedIn: pl.total }, dl = allFirst("shotmaker"), p = paying("shotmaker");
       if (dl || fn.signedIn) h += sec("fun", "Downloads and players", (fn.signedIn ? [["Players who finished a round", pct(fn.played / fn.signedIn)]] : []).concat(dl && p != null ? [["Download to Club", pct(p / dl)]] : [], fn.signedIn == null ? [] : own()),
-        reach([{ l: "Downloads", n: dl, apple: true }, { l: "Players signed in with Game Center", n: fn.signedIn }, { l: "Players who finished a round", n: fn.played }, { l: "Paying Club members", n: p, apple: true }], "var(--shot)"),
-        "Everyone so far, not only the period chosen above. " + SOURCES + "Players are counted live by Shotmaker's own server when they sign in with Game Center. So players can be higher than downloads for a day or two after a new download, or when a test copy of the game signs in. Someone who never goes online is counted as a download only." + (fn.signedIn == null ? "" : own(true)));
+        reach([{ l: "Downloads", n: dl }, { l: "Players signed in with Game Center", n: fn.signedIn }, { l: "Players who finished a round", n: fn.played }, { l: "Paying Club members", n: p }], "var(--shot)"),
+        "Everyone so far, not only the period chosen above. " + SOURCES + "Players are counted by Shotmaker's own server as soon as they sign in with Game Center" + (sv.testCopiesLeftOut ? ", and only once their version is on the App Store, so test copies are left out" : "") + ". So players can be higher than downloads for a day or two." + latest() + " Someone who never goes online is counted as a download only." + (fn.signedIn == null ? "" : own(true)));
       else h += sec("fun", "Downloads and players", "", none(fn.signedIn == null ? gone : "The first players will appear here."), "");
       h += clubSecs(sv.club);
       if (cs.length) {
@@ -1109,9 +1110,9 @@
   function gift() {
     var h = appCover("gift", ["first", "proceeds", "purchases", "gifts"]);
     var u = ok(D.users) ? D.users : null, ac = ok(D.activity) ? D.activity : null, ai = ok(D.ai) ? D.ai : null, dl = allFirst("gift");
-    if (u) h += sec("fun", "Downloads and accounts", u.total ? [["Account to Premium", pct(u.premium_active / u.total)]] : "", reach([{ l: "Downloads in 180 days", n: dl, apple: true }, { l: "Accounts", n: u.total }, { l: "Accounts with Premium", n: u.premium_active }], "var(--gift)") +
+    if (u) h += sec("fun", "Downloads and accounts", u.total ? [["Account to Premium", pct(u.premium_active / u.total)]] : "", reach([{ l: "Downloads in 180 days", n: dl }, { l: "Accounts", n: u.total }, { l: "Accounts with Premium", n: u.premium_active }], "var(--gift)") +
       stats([["+" + num(u.new_30d), "New accounts in 30 days"], [num(u.premium_lapsed), "Premium lapsed"], [num(u.devices), "Phones that take notifications"]]),
-      "Downloads come from Apple's daily sales reports, which run a day or two behind. Accounts are counted live by the app's own server, so the two are not steps of one another. An account is optional, so some people use the app without one. Your own test accounts are left out" + (u.test ? ": " + num(u.test.users) + " are hidden." : "."));
+      "Downloads come from Apple's daily sales reports, which run a day or two behind. Accounts are counted by the app's own server at once, so the two are not steps of one another." + latest() + " An account is optional, so some people use the app without one. Your own test accounts are left out" + (u.test ? ": " + num(u.test.users) + " are hidden." : "."));
     var rv = ok(D.revenue) && D.revenue.est_mrr != null ? D.revenue : null;
     if (rv) h += sec("subs", "Subscriptions", rv.active_annual + rv.active_monthly ? [["Subscribers", num(rv.active_annual + rv.active_monthly)], ["Paying yearly", pct(rv.active_annual / (rv.active_annual + rv.active_monthly))]] : "", hbars([{ l: "Paying monthly", n: rv.active_monthly, c: "var(--gift)" }, { l: "Paying yearly", n: rv.active_annual, c: "var(--gift)" }], num),
       "Subscribers counted from the app's own records. Test purchases are left out. What they earn is in Proceeds, which comes from Apple's reports.");
