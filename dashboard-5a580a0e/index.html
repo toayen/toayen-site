@@ -272,6 +272,15 @@
   .clink svg:first-child { width: 22px; height: 22px; color: var(--shot); } .clink svg:last-child { width: 16px; height: 16px; color: var(--sec); }
   .cback { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; font-weight: 600; color: inherit; } .cback svg { width: 16px; height: 16px; transform: scaleX(-1); }
   .cwrap:not(.cx) th[aria-sort] button { white-space: nowrap; }
+  .ct .wt td { border-bottom: 0; }
+  .ct .tr td { padding: 0 0 12px 10px; } .ct .tr td:first-child { padding-left: 0; }
+  .ct .tr .tl { display: block; padding-left: 24px; font-size: 14px; line-height: 21px; font-weight: 600; }
+  .ct .tr .cb i, .tb i { background: var(--shot) !important; }
+  .cx .ct .tr td { padding: 0 0 4px 2px; } .cx .ct .tr td:first-child { padding-left: 20px; } .cx .ct .tr .tl { padding-left: 0; }
+  .sw.tw { background: var(--shot); }
+  .cd .tt { color: var(--ink); font-size: 14px; } .cd .tt b { font-weight: 600; }
+  .ca.two { grid-template-columns: 1fr 40px 40px; } .ca.two b { text-align: right; } .ca.hd b { font-weight: 500; font-size: 13px; color: var(--sec); }
+  .cx .ct .tr td { height: 48px; }
 
   nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--bg); border-top: 1px solid var(--rule); display: flex; padding: 7px 0 calc(env(safe-area-inset-bottom) + 7px); }
   nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--sec); padding: 3px 0; position: relative; }
@@ -1390,6 +1399,16 @@
   var cScore = function (c, k) { return cTen(c, k, c[k].score != null ? c[k].score : cMean(c[k].areas)); };
   var cFirst = function (c, k) { var x = c[k]; return x.first == null ? null : cTen(c, k, k === "architecture" ? x.first / x.areas.length : x.first, x.firstScale); };
   var cArch = function (c) { return cScore(c, "architecture"); }, cLooks = function (c) { return cScore(c, "looks"); };
+  // A trial is another version of a course, scored apart from today's. Either of
+  // its two scores can still be missing. No list of areas, no score.
+  function cTrial(c) {
+    var o = {}, t = c.trial || {};
+    ["architecture", "looks"].forEach(function (k) {
+      var x = t[k], n = D.courses[k].areas.length;
+      if (x && Array.isArray(x.areas) && x.areas.length === n && x.areas.every(function (v) { return typeof v === "number"; })) o[k] = { areas: x.areas, score: x.score, scale: x.scale || 10 };
+    });
+    return o.architecture || o.looks ? o : null;
+  }
   var cConv = function (c) { return cScale(c, "looks") !== 10; };
   var ten = function (v) { return (Math.round(v * 10 + 1e-6) / 10).toFixed(1); }, area10 = function (v) { return v % 1 ? ten(v) : num(v); };
   var overPar = function (v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1); };
@@ -1406,10 +1425,10 @@
   var cBought = function (c) { var n = cPlay(c.id).bought; return n || c.state === "live" && c.access === "club" ? n : null; };
   // The columns of each view: key, heading, value, how it is written.
   function cCols(cs) {
-    var A = cs.architecture.areas, L = cs.looks.areas, area = function (k) { return function (t, i) { return { k: k + i, l: t, v: function (c) { return cTen(c, k, c[k].areas[i]); }, f: area10, cell: k }; }; };
-    var total = { k: "arch", l: "Architecture", v: cArch, f: ten }, looks = { k: "looks", l: "Looks", v: cLooks, f: ten };
-    if (cst.view === "architecture") return [{ k: "arch", l: "Average", v: cArch, f: ten }].concat(A.map(area("architecture")));
-    if (cst.view === "looks") return [{ k: "looks", l: "Average", v: cLooks, f: ten }].concat(L.map(area("looks")));
+    var A = cs.architecture.areas, L = cs.looks.areas, area = function (k) { return function (t, i) { return { k: k + i, l: t, v: function (c) { return cTen(c, k, c[k].areas[i]); }, f: area10, cell: k, part: k }; }; };
+    var total = { k: "arch", l: "Architecture", v: cArch, f: ten, part: "architecture" }, looks = { k: "looks", l: "Looks", v: cLooks, f: ten, part: "looks" };
+    if (cst.view === "architecture") return [{ k: "arch", l: "Average", v: cArch, f: ten, part: "architecture" }].concat(A.map(area("architecture")));
+    if (cst.view === "looks") return [{ k: "looks", l: "Average", v: cLooks, f: ten, part: "looks" }].concat(L.map(area("looks")));
     if (cst.view === "scores") return [total, looks];
     return [
       { k: "rounds", l: "Rounds in 30 days", v: function (c) { return c.state === "live" ? cPlay(c.id).rounds : null; }, f: num },
@@ -1425,7 +1444,7 @@
     var by = cols.filter(function (x) { return x.k === cst.sort; })[0];
     return cs.courses.filter(function (c) {
       return (cst.state === "all" || c.state === cst.state) && (cst.access === "all" || (c.access || "none") === cst.access) &&
-        (cst.group === "all" || (cst.group === "due" ? c.architecture.recheck || c.looks.recheck : c.firstSet === (cst.group === "first")));
+        (cst.group === "all" || (cst.group === "due" ? c.architecture.recheck || c.looks.recheck : cst.group === "trial" ? cTrial(c) : c.firstSet === (cst.group === "first")));
     }).sort(function (x, y) {
       if (!by) return x.n - y.n;
       var a = by.v(x), b = by.v(y);
@@ -1437,19 +1456,26 @@
   }
   function cSpread(list, f) { var o = list.filter(function (c) { return c.firstSet; }).map(f); return o.length ? [Math.min.apply(0, o), Math.max.apply(0, o)] : null; }
   function cDetail(c, cs) {
-    var a = c.architecture, l = c.looks, p = cPlay(c.id), s = c.simulated, gone = "Not available yet", opt = function (v, f) { return v == null ? gone : f(v); }, live = c.state === "live", avg = function (v) { return v != null ? overPar(v) : !live ? "Not released" : p.known ? "No 18-hole rounds yet" : gone; };
-    var areas = function (k) { return cs[k].areas.map(function (t, i) { var v = cTen(c, k, c[k].areas[i]); return '<div class="ca"><span>' + esc(t) + "</span><b>" + area10(v) + "</b>" + cBar(v, 10) + "</div>"; }).join(""); };
+    var tr = cTrial(c), a = c.architecture, l = c.looks, p = cPlay(c.id), s = c.simulated, gone = "Not available yet", opt = function (v, f) { return v == null ? gone : f(v); }, live = c.state === "live", avg = function (v) { return v != null ? overPar(v) : !live ? "Not released" : p.known ? "No 18-hole rounds yet" : gone; };
+    var areas = function (k) {
+      var t = tr && tr[k], two = t ? " two" : "";
+      return (t ? '<div class="ca two hd"><span></span><b>Today</b><b>Trial</b></div>' : "") + cs[k].areas.map(function (n, i) {
+        var v = cTen(c, k, c[k].areas[i]), w = t && cTen(tr, k, t.areas[i]);
+        return '<div class="ca' + two + '"><span>' + esc(n) + "</span><b>" + area10(v) + "</b>" + (t ? "<b>" + area10(w) + "</b>" : "") + cBar(v, 10) + (t ? cBar(w, 10).replace('"cb"', '"cb tb"') : "") + "</div>";
+      }).join("");
+    };
     var facts = [["Access", CACCESS[c.access] || "Not decided"], ["State", CSTATE[c.state] || c.state], ["Rounds in 30 days", live ? opt(p.rounds, num) : "Not released"], ["Average score", avg(p.average)], ["Score to handicap", avg(p.handicap)],
       ["Times bought", c.access === "free" ? "Free" : !c.access ? "Not on sale" : live || p.bought ? opt(p.bought, num) : "Not released"], ["Simulated rating", opt(c.rating, function (v) { return Number(v).toFixed(1); })], ["Simulated slope", opt(c.slope, num)],
       ["Simulated score", s ? overPar(s.average) : gone], ["Simulated score, weaker player", s ? overPar(s.weak) : gone], ["Simulated score, very good player", s ? overPar(s.good) : gone]];
-    var part = function (k, l, more) { var f = cFirst(c, k); return "<div><h3>" + l + " " + ten(cScore(c, k)) + " out of 10</h3>" + (f != null || more ? "<p>" + (f != null ? "First score " + ten(f) + ". " : "") + more + "</p>" : "") + areas(k) + "</div>"; };
+    var part = function (k, l, more) { var f = cFirst(c, k); return "<div><h3>" + l + " " + ten(cScore(c, k)) + " out of 10</h3>" + (tr ? '<p class="tt"><i class="sw tw"></i>Trial <b>' + (tr[k] ? ten(cScore(tr, k)) + " out of 10" : "Not scored yet") + "</b></p>" : "") + (f != null || more ? "<p>" + (f != null ? "First score " + ten(f) + ". " : "") + more + "</p>" : "") + areas(k) + "</div>"; };
     return '<div class="cd">' + part("architecture", "Architecture", a.recheck ? "A re-check is due after a redesign." : "") +
       part("looks", "Looks", [cConv(c) ? "Converted from the 5-point scale." : "", l.score != null && Math.abs(l.score - cMean(l.areas)) > .006 ? "The areas below are from the first score, because the re-check gave only a total." : "", l.recheck ? "A re-check is due." : ""].filter(Boolean).join(" ")) +
       '<div class="cf"><h3>Play and sales</h3>' + facts.map(function (x) { return "<div><span>" + q(x[0]) + "</span><b>" + esc(x[1]) + "</b></div>"; }).join("") + "</div></div>";
   }
   function cTable(cs, cols, rows) {
     var x = cst.view !== "scores", g = cs.groups || {}, spread = { arch: cSpread(cs.courses, cArch), looks: cSpread(cs.courses, cLooks) }, scale = {};
-    cols.forEach(function (o) { if (o.cell) cs.courses.forEach(function (c) { var v = o.v(c), r = scale[o.cell] = scale[o.cell] || [v, v]; r[0] = Math.min(r[0], v); r[1] = Math.max(r[1], v); }); });
+    var tv = function (o, c) { var t = o.part && cTrial(c); return t && t[o.part] ? o.v(t) : null; }, trials = cols[0].part && rows.some(cTrial);
+    cols.forEach(function (o) { if (o.cell) cs.courses.map(function (c) { return o.v(c); }).concat(cs.courses.map(function (c) { return tv(o, c); })).forEach(function (v) { if (v == null) return; var r = scale[o.cell] = scale[o.cell] || [v, v]; r[0] = Math.min(r[0], v); r[1] = Math.max(r[1], v); }); });
     var head = [{ k: "n", l: "Course" }].concat(cols).map(function (o) {
       var on = cst.sort === o.k;
       return '<th scope="col"' + (on ? ' aria-sort="' + (o.k === "n" ? "ascending" : "descending") + '"' : "") + '><button data-csort="' + o.k + '">' + esc(o.l) + (on ? o.k === "n" ? I.up : I.down : "") + "</button></th>";
@@ -1457,16 +1483,20 @@
     var body = rows.map(function (c) {
       var open = !x && !!cst.open[c.n], tag = '<span class="of">' + (CACCESS[c.access] ? '<span class="' + (c.access === "free" ? "free" : "") + '">' + CACCESS[c.access] + "</span>" : "") + "<span>" + esc(CSTATE[c.state] || c.state) + "</span></span>";
       var name = "<span><b>" + num(c.n) + " " + esc(c.name) + "</b>" + tag + "</span>";
-      return '<tr class="' + (c.firstSet ? "g1" : "g2") + '"><td>' + (x ? '<div class="cn">' + name + "</div>" : '<button class="cn" data-copen="' + num(c.n) + '" aria-expanded="' + open + '"><span class="cv">' + I.chev + "</span>" + name + "</button>") + "</td>" +
-        cols.map(function (o) {
-          var v = o.v(c), t = v == null ? "–" : o.f(v);
-          if (o.cell) { var r = scale[o.cell]; return '<td><span class="cell" style="--w:' + (4 + (v - r[0]) / (r[1] - r[0] || 1) * 46).toFixed(0) + '%">' + t + "</span></td>"; }
-          if (x) return '<td class="n"><b>' + t + "</b></td>";
-          var k = o.k === "arch" ? "architecture" : "looks";
-          return '<td class="sc"><b>' + t + "</b>" + cBar(v, 10, spread[o.k], cs[k].aim) + "</td>";
-        }).join("") + "</tr>" + (open ? '<tr class="' + (c.firstSet ? "g1" : "g2") + '"><td class="co" colspan="3">' + cDetail(c, cs) + "</td></tr>" : "");
+      var t = cols[0].part && cTrial(c), g = c.firstSet ? "g1" : "g2";
+      var cells = function (val, trial) {
+        return cols.map(function (o) {
+          var v = val(o), s = v == null ? "–" : o.f(v);
+          if (o.cell && v != null) { var r = scale[o.cell]; return '<td><span class="cell" style="--w:' + (4 + (v - r[0]) / (r[1] - r[0] || 1) * 46).toFixed(0) + '%">' + s + "</span></td>"; }
+          if (x) return '<td class="n"><b>' + s + "</b></td>";
+          return '<td class="sc"><b>' + s + "</b>" + (v == null ? "" : cBar(v, 10, trial ? null : spread[o.k], cs[o.part].aim)) + "</td>";
+        }).join("") + "</tr>";
+      };
+      return '<tr class="' + g + (t ? " wt" : "") + '"><td>' + (x ? '<div class="cn">' + name + "</div>" : '<button class="cn" data-copen="' + num(c.n) + '" aria-expanded="' + open + '"><span class="cv">' + I.chev + "</span>" + name + "</button>") + "</td>" + cells(function (o) { return o.v(c); }) +
+        (t ? '<tr class="tr"><td><span class="tl" aria-label="' + esc(c.name) + ' trial">Trial</span></td>' + cells(function (o) { return tv(o, c); }, true) : "") +
+        (open ? '<tr class="' + g + '"><td class="co" colspan="3">' + cDetail(c, cs) + "</td></tr>" : "");
     }).join("");
-    var key = !x ? '<span><i class="sw" style="background:var(--berry)"></i>' + esc(g.first || "First group") + '</span><span><i class="sw" style="background:var(--ink)"></i>' + esc(g.other || "Other courses") + '</span><span><i class="sw rg"></i>Range of ' + esc(String(g.first || "first group").toLowerCase()) + "</span>" + (cs.architecture.aim && cs.looks.aim ? '<span><i class="sw am"></i>Aim: ' + ten(cs.architecture.aim) + " for architecture and " + ten(cs.looks.aim) + " for looks</span>" : "")
+    var key = !x ? '<span><i class="sw" style="background:var(--berry)"></i>' + esc(g.first || "First group") + '</span><span><i class="sw" style="background:var(--ink)"></i>' + esc(g.other || "Other courses") + "</span>" + (trials ? '<span><i class="sw tw"></i>Trial</span>' : "") + '<span><i class="sw rg"></i>Range of ' + esc(String(g.first || "first group").toLowerCase()) + "</span>" + (cs.architecture.aim && cs.looks.aim ? '<span><i class="sw am"></i>Aim: ' + ten(cs.architecture.aim) + " for architecture and " + ten(cs.looks.aim) + " for looks</span>" : "")
       : cst.view === "play" ? "<span>Rounds are finished handicap, daily, match and tournament rounds, played signed in to Game Center on an App Store copy. TestFlight copies are left out." + own(true) + "</span>" : '<span><i class="sw rp"></i>Lower to higher</span>';
     return '<div class="cwrap' + (x && cols.length > 2 ? " cx" : "") + '" id="cwrap" style="--cols:' + cols.length + '"><table class="ct"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table></div>" + (key ? '<div class="ck">' + key + "</div>" : "");
   }
@@ -1480,10 +1510,10 @@
     var figs = { scores: cs.updated ? [["Last changed", londonTime(Date.parse(cs.updated), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })]] : [], architecture: [[first, mean(true, cArch, ten)], [other, mean(false, cArch, ten)]], looks: [[first, mean(true, cLooks, ten)], [other, mean(false, cLooks, ten)]], play: [["Rounds in 30 days", num(sum(all.map(function (c) { return { v: cPlay(c.id).rounds }; }), "v"))]].concat(all.some(function (c) { return cPlay(c.id).bought != null; }) ? [["Courses bought", num(sum(all.map(function (c) { return { v: cPlay(c.id).bought }; }), "v"))]] : []) }[cst.view];
     var inner = '<div class="cvw" role="group" aria-label="Show">' + Object.keys(title).map(function (v) { return '<button data-cview="' + v + '" aria-pressed="' + (cst.view === v) + '">' + title[v] + "</button>"; }).join("") + "</div>" +
       '<div class="csel">' + pick("state", "State", [["all", "All"], ["live", "Live"], ["soon", "Coming soon"], ["testing", "In testing"]]) + pick("access", "Access", [["all", "All"], ["free", "Free"], ["club", "Club"], ["none", "Not decided"]]) +
-      pick("group", "Courses", [["all", "All"], ["first", first], ["other", other], ["due", "Re-check due"]]) + pick("sort", "Sort by", [["n", "Course number"]].concat(cols.map(function (o) { return [o.k, o.l]; }))) + "</div>" +
+      pick("group", "Courses", [["all", "All"], ["first", first], ["other", other], ["due", "Re-check due"]].concat(all.some(cTrial) ? [["trial", "With a trial"]] : [])) + pick("sort", "Sort by", [["n", "Course number"]].concat(cols.map(function (o) { return [o.k, o.l]; }))) + "</div>" +
       (rows.length ? cTable(cs, cols, rows) : none("No course matches these choices."));
     return band(CHEAD, [["Courses", num(all.length)], ["Live", at("live")], ["Coming soon", at("soon")], ["In testing", at("testing")]].map(function (x) { return "<span>" + x[0] + "<b>" + x[1] + "</b></span>"; }), true) + "</div></header><div class=secs>" +
-      sec(cst.view === "play" ? "csplay" : "cs", title[cst.view], figs, inner, cst.view === "play" ? ab.play || "Play figures for each course." : ab.scores || "Review scores for each course.") + "</div>";
+      sec(cst.view === "play" ? "csplay" : "cs", title[cst.view], figs, inner, cst.view === "play" ? ab.play || "Play figures for each course." : (ab.scores || "Review scores for each course.") + (all.some(cTrial) ? " A trial is another version of a course, scored in the same way and kept apart from the course as it is today. It is not part of any average or range on this page." : "")) + "</div>";
   }
   // The way in, at the top of the Shotmaker page.
   function courseLink() {
