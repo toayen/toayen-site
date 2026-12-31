@@ -236,6 +236,7 @@
   .cb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--ink); }
   .g1 .cb i { background: var(--berry); }
   .cb em { position: absolute; top: -3px; bottom: -3px; background: var(--soft); border-left: 1px solid var(--pink); border-right: 1px solid var(--pink); }
+  .cb u { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 0 1px var(--bg); }
   .cwrap.cx { padding-left: 0; }
   .cx .ct { min-width: calc(180px + var(--cols) * 82px); }
   .cx .ct th:first-child, .cx .ct td:first-child { position: sticky; left: 0; z-index: 2; background: var(--bg); padding-left: 20px; width: 180px; min-width: 180px; }
@@ -245,6 +246,7 @@
   .cx .cn { align-items: center; }
   .ck { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-size: 13px; color: var(--sec); }
   .ck .rg { background: var(--soft); border: 1px solid var(--pink); }
+  .ck .am { width: 2px; height: 14px; background: var(--ink); border-radius: 0; }
   .ck .rp { width: 60px; background: linear-gradient(90deg, color-mix(in srgb, var(--berry) 4%, var(--bg)), color-mix(in srgb, var(--berry) 50%, var(--bg))); }
   .ct td.co { padding: 4px 0 18px; text-align: left; }
   .cd { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px 28px; }
@@ -1329,9 +1331,17 @@
   // so none of it is in this page, which anyone can open without the key.
   var cst = { view: "scores", state: "all", access: "all", group: "all", sort: "n", open: {} };
   var CSTATE = { live: "Live", soon: "Coming soon", testing: "In testing" }, CACCESS = { free: "Free", club: "Club" };
-  var cTotal = function (c) { return sum(c.architecture.areas.map(function (v) { return { v: v }; }), "v"); };
-  var cLooks = function (c) { var l = c.looks; return l.score != null ? l.score : sum(l.areas.map(function (v) { return { v: v }; }), "v") / l.areas.length; };
-  var two = function (v) { return v.toFixed(2); };
+  // Every score is shown out of 10. The file keeps each on the scale it was
+  // given on, and a course can carry its own: looks.scale 5 is the first
+  // reviews' scale, shown doubled and marked as converted.
+  var cScale = function (c, k) { return c[k].scale || D.courses[k].max; };
+  var cTen = function (c, k, v, sc) { return v * 10 / (sc || cScale(c, k)); };
+  var cMean = function (l) { return sum(l.map(function (v) { return { v: v }; }), "v") / l.length; };
+  var cScore = function (c, k) { return cTen(c, k, c[k].score != null ? c[k].score : cMean(c[k].areas)); };
+  var cFirst = function (c, k) { var x = c[k]; return x.first == null ? null : cTen(c, k, k === "architecture" ? x.first / x.areas.length : x.first, x.firstScale); };
+  var cArch = function (c) { return cScore(c, "architecture"); }, cLooks = function (c) { return cScore(c, "looks"); };
+  var cConv = function (c) { return cScale(c, "looks") !== 10; };
+  var ten = function (v) { return (Math.round(v * 10 + 1e-6) / 10).toFixed(1); }, area10 = function (v) { return v % 1 ? ten(v) : num(v); };
   var overPar = function (v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1); };
   // What players have done on a course, from Shotmaker's own server. Null is
   // "not known", never nought.
@@ -1343,10 +1353,10 @@
   }
   // The columns of each view: key, heading, value, how it is written.
   function cCols(cs) {
-    var A = cs.architecture.areas, L = cs.looks.areas, area = function (k) { return function (t, i) { return { k: k + i, l: t, v: function (c) { return c[k].areas[i]; }, f: num, cell: k }; }; };
-    var total = { k: "arch", l: "Architecture", v: cTotal, f: num }, looks = { k: "looks", l: "Looks", v: cLooks, f: two };
-    if (cst.view === "architecture") return [{ k: "arch", l: "Total", v: cTotal, f: num }].concat(A.map(area("architecture")));
-    if (cst.view === "looks") return [{ k: "looks", l: "Average", v: cLooks, f: two }].concat(L.map(area("looks")));
+    var A = cs.architecture.areas, L = cs.looks.areas, area = function (k) { return function (t, i) { return { k: k + i, l: t, v: function (c) { return cTen(c, k, c[k].areas[i]); }, f: area10, cell: k }; }; };
+    var total = { k: "arch", l: "Architecture", v: cArch, f: ten }, looks = { k: "looks", l: "Looks", v: cLooks, f: ten };
+    if (cst.view === "architecture") return [{ k: "arch", l: "Average", v: cArch, f: ten }].concat(A.map(area("architecture")));
+    if (cst.view === "looks") return [{ k: "looks", l: "Average", v: cLooks, f: ten }].concat(L.map(area("looks")));
     if (cst.view === "scores") return [total, looks];
     return [
       { k: "rounds", l: "Rounds in 30 days", v: function (c) { return c.state === "live" ? cPlay(c.id).rounds : null; }, f: num },
@@ -1369,22 +1379,23 @@
       return (b == null ? -1e9 : b) - (a == null ? -1e9 : a) || x.n - y.n;
     });
   }
-  function cBar(v, max, r) {
-    return '<span class="cb">' + (r ? '<em style="left:' + (r[0] / max * 100).toFixed(1) + "%;width:" + ((r[1] - r[0]) / max * 100).toFixed(1) + '%"></em>' : "") + '<i style="width:' + (v / max * 100).toFixed(1) + '%"></i></span>';
+  function cBar(v, max, r, aim) {
+    return '<span class="cb">' + (r ? '<em style="left:' + (r[0] / max * 100).toFixed(1) + "%;width:" + ((r[1] - r[0]) / max * 100).toFixed(1) + '%"></em>' : "") + '<i style="width:' + (v / max * 100).toFixed(1) + '%"></i>' + (aim ? '<u style="left:' + (aim / max * 100).toFixed(1) + '%"></u>' : "") + "</span>";
   }
   function cSpread(list, f) { var o = list.filter(function (c) { return c.firstSet; }).map(f); return o.length ? [Math.min.apply(0, o), Math.max.apply(0, o)] : null; }
   function cDetail(c, cs) {
     var a = c.architecture, l = c.looks, p = cPlay(c.id), s = c.simulated, gone = "Not available yet", opt = function (v, f) { return v == null ? gone : f(v); };
-    var areas = function (names, vs, max) { return names.map(function (t, i) { return '<div class="ca"><span>' + esc(t) + "</span><b>" + num(vs[i]) + "</b>" + cBar(vs[i], max) + "</div>"; }).join(""); };
+    var areas = function (k) { return cs[k].areas.map(function (t, i) { var v = cTen(c, k, c[k].areas[i]); return '<div class="ca"><span>' + esc(t) + "</span><b>" + area10(v) + "</b>" + cBar(v, 10) + "</div>"; }).join(""); };
     var facts = [["Access", CACCESS[c.access] || "Not decided"], ["State", CSTATE[c.state] || c.state], ["Rounds in 30 days", c.state === "live" ? opt(p.rounds, num) : "Not released"], ["Average score", opt(p.average, overPar)], ["Score to handicap", opt(p.handicap, overPar)],
       ["Times bought", c.access === "free" ? "Free" : c.access ? opt(p.bought, num) : "Not on sale"], ["Simulated rating", opt(c.rating, function (v) { return Number(v).toFixed(1); })], ["Simulated slope", opt(c.slope, num)],
       ["Simulated score", s ? overPar(s.average) : gone], ["Simulated score, weaker player", s ? overPar(s.weak) : gone], ["Simulated score, very good player", s ? overPar(s.good) : gone]];
-    return '<div class="cd"><div><h3>Architecture ' + num(cTotal(c)) + " of " + num(cs.architecture.max * a.areas.length) + "</h3>" + (a.first != null ? "<p>First score " + num(a.first) + "." + (a.recheck ? " A re-check is due after a redesign." : "") + "</p>" : "") + areas(cs.architecture.areas, a.areas, cs.architecture.max) + "</div>" +
-      "<div><h3>Looks " + two(cLooks(c)) + " of " + num(cs.looks.max) + "</h3>" + (l.first != null ? "<p>First score " + two(l.first) + "." + (l.score != null && Math.abs(l.score - sum(l.areas.map(function (v) { return { v: v }; }), "v") / l.areas.length) > .006 ? " The areas below are from the first score, because the re-check gave only a total." : "") + "</p>" : "") + (l.recheck ? "<p>A re-check is due.</p>" : "") + areas(cs.looks.areas, l.areas, cs.looks.max) + "</div>" +
+    var part = function (k, l, more) { var f = cFirst(c, k); return "<div><h3>" + l + " " + ten(cScore(c, k)) + " out of 10</h3>" + (f != null || more ? "<p>" + (f != null ? "First score " + ten(f) + ". " : "") + more + "</p>" : "") + areas(k) + "</div>"; };
+    return '<div class="cd">' + part("architecture", "Architecture", a.recheck ? "A re-check is due after a redesign." : "") +
+      part("looks", "Looks", [cConv(c) ? "Converted from the 5-point scale." : "", l.score != null && Math.abs(l.score - cMean(l.areas)) > .006 ? "The areas below are from the first score, because the re-check gave only a total." : "", l.recheck ? "A re-check is due." : ""].filter(Boolean).join(" ")) +
       '<div class="cf"><h3>Play and sales</h3>' + facts.map(function (x) { return "<div><span>" + q(x[0]) + "</span><b>" + esc(x[1]) + "</b></div>"; }).join("") + "</div></div>";
   }
   function cTable(cs, cols, rows) {
-    var x = cst.view !== "scores", g = cs.groups || {}, spread = { arch: cSpread(cs.courses, cTotal), looks: cSpread(cs.courses, cLooks) }, scale = {};
+    var x = cst.view !== "scores", g = cs.groups || {}, spread = { arch: cSpread(cs.courses, cArch), looks: cSpread(cs.courses, cLooks) }, scale = {}, all5 = cs.courses.every(cConv), conv = function (c, o) { return o.k === "looks" && cConv(c) && !all5 ? "<small>Converted</small>" : ""; };
     cols.forEach(function (o) { if (o.cell) cs.courses.forEach(function (c) { var v = o.v(c), r = scale[o.cell] = scale[o.cell] || [v, v]; r[0] = Math.min(r[0], v); r[1] = Math.max(r[1], v); }); });
     var head = [{ k: "n", l: "Course" }].concat(cols).map(function (o) {
       var on = cst.sort === o.k;
@@ -1397,23 +1408,24 @@
         cols.map(function (o) {
           var v = o.v(c), t = v == null ? "–" : o.f(v);
           if (o.cell) { var r = scale[o.cell]; return '<td><span class="cell" style="--w:' + (4 + (v - r[0]) / (r[1] - r[0] || 1) * 46).toFixed(0) + '%">' + t + "</span></td>"; }
-          if (x) return '<td class="n"><b>' + t + "</b></td>";
-          var y = o.k === "arch" ? c.architecture : c.looks, max = o.k === "arch" ? cs.architecture.max * cs.architecture.areas.length : cs.looks.max;
-          return '<td class="sc"><b>' + t + "</b>" + (y.first != null ? "<small>was " + o.f(y.first) + "</small>" : "") + (y.recheck ? '<small class="due">Re-check due</small>' : "") + cBar(v, max, spread[o.k]) + "</td>";
+          if (x) return '<td class="n"><b>' + t + "</b>" + conv(c, o) + "</td>";
+          var k = o.k === "arch" ? "architecture" : "looks", y = c[k], was = cFirst(c, k);
+          return '<td class="sc"><b>' + t + "</b>" + (was != null ? "<small>was " + ten(was) + "</small>" : "") + conv(c, o) + (y.recheck ? '<small class="due">Re-check due</small>' : "") + cBar(v, 10, spread[o.k], cs[k].aim) + "</td>";
         }).join("") + "</tr>" + (open ? '<tr class="' + (c.firstSet ? "g1" : "g2") + '"><td class="co" colspan="3">' + cDetail(c, cs) + "</td></tr>" : "");
     }).join("");
-    var key = !x ? '<span><i class="sw" style="background:var(--berry)"></i>' + esc(g.first || "First group") + '</span><span><i class="sw" style="background:var(--ink)"></i>' + esc(g.other || "Other courses") + '</span><span><i class="sw rg"></i>Range of ' + esc(String(g.first || "first group").toLowerCase()) + "</span>"
+    var key = !x ? '<span><i class="sw" style="background:var(--berry)"></i>' + esc(g.first || "First group") + '</span><span><i class="sw" style="background:var(--ink)"></i>' + esc(g.other || "Other courses") + '</span><span><i class="sw rg"></i>Range of ' + esc(String(g.first || "first group").toLowerCase()) + "</span>" + (cs.architecture.aim && cs.looks.aim ? '<span><i class="sw am"></i>Aim: ' + ten(cs.architecture.aim) + " for architecture and " + ten(cs.looks.aim) + " for looks</span>" : "")
       : cst.view === "play" ? "" : '<span><i class="sw rp"></i>Lower to higher</span>';
+    if (all5 && (!x || cst.view === "looks")) key += "<span>Every looks score is converted from the 5-point scale</span>";
     return '<div class="cwrap' + (x && cols.length > 2 ? " cx" : "") + '" id="cwrap" style="--cols:' + cols.length + '"><table class="ct"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table></div>" + (key ? '<div class="ck">' + key + "</div>" : "");
   }
   function courses() {
     var cs = ok(D.courses) && D.courses.courses ? D.courses : null;
     if (!cs) return band(CHEAD) + "</div></header><div class=secs>" + sec("cs", "Scores", "", none("The course scores could not be read just now."), "") + "</div>";
     var all = cs.courses, at = function (s) { return num(all.filter(function (c) { return c.state === s; }).length); }, g = cs.groups || {}, ab = cs.about || {}, cols = cCols(cs), rows = cRows(cs, cols);
-    var mean = function (first, f, w) { var l = all.filter(function (c) { return c.firstSet === first; }).map(function (c) { return { v: f(c) }; }); return l.length ? w(sum(l, "v") / l.length) : "–"; }, one = function (v) { return v.toFixed(1); };
+    var mean = function (first, f, w) { var l = all.filter(function (c) { return c.firstSet === first; }).map(function (c) { return { v: f(c) }; }); return l.length ? w(sum(l, "v") / l.length) : "–"; };
     var pick = function (k, l, o) { return "<label>" + l + '<select data-cpick="' + k + '">' + o.map(function (x) { return '<option value="' + x[0] + '"' + (cst[k] === x[0] ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join("") + "</select></label>"; };
     var title = { scores: "Scores", architecture: "Architecture", looks: "Looks", play: "Play" }, first = g.first || "First group", other = g.other || "Other courses";
-    var figs = { scores: cs.updated ? [["Last changed", londonTime(Date.parse(cs.updated), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })]] : [], architecture: [[first, mean(true, cTotal, one)], [other, mean(false, cTotal, one)]], looks: [[first, mean(true, cLooks, two)], [other, mean(false, cLooks, two)]], play: [["Rounds in 30 days", num(sum(all.map(function (c) { return { v: cPlay(c.id).rounds }; }), "v"))]].concat(all.some(function (c) { return cPlay(c.id).bought != null; }) ? [["Courses bought", num(sum(all.map(function (c) { return { v: cPlay(c.id).bought }; }), "v"))]] : []) }[cst.view];
+    var figs = { scores: cs.updated ? [["Last changed", londonTime(Date.parse(cs.updated), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })]] : [], architecture: [[first, mean(true, cArch, ten)], [other, mean(false, cArch, ten)]], looks: [[first, mean(true, cLooks, ten)], [other, mean(false, cLooks, ten)]], play: [["Rounds in 30 days", num(sum(all.map(function (c) { return { v: cPlay(c.id).rounds }; }), "v"))]].concat(all.some(function (c) { return cPlay(c.id).bought != null; }) ? [["Courses bought", num(sum(all.map(function (c) { return { v: cPlay(c.id).bought }; }), "v"))]] : []) }[cst.view];
     var inner = '<div class="cvw" role="group" aria-label="Show">' + Object.keys(title).map(function (v) { return '<button data-cview="' + v + '" aria-pressed="' + (cst.view === v) + '">' + title[v] + "</button>"; }).join("") + "</div>" +
       '<div class="csel">' + pick("state", "State", [["all", "All"], ["live", "Live"], ["soon", "Coming soon"], ["testing", "In testing"]]) + pick("access", "Access", [["all", "All"], ["free", "Free"], ["club", "Club"], ["none", "Not decided"]]) +
       pick("group", "Courses", [["all", "All"], ["first", first], ["other", other], ["due", "Re-check due"]]) + pick("sort", "Sort by", [["n", "Course number"]].concat(cols.map(function (o) { return [o.k, o.l]; }))) + "</div>" +
