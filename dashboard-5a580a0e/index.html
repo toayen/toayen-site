@@ -231,8 +231,6 @@
   .ct th:first-child button { text-align: left; white-space: nowrap; }
   .ct th svg { display: inline-block; vertical-align: 1px; }
   .ct td > b { font-weight: 600; font-size: 17px; }
-  .ct td > small { display: block; font-size: 12px; color: var(--sec); }
-  .ct td > small.due { color: var(--alert); }
   .ct .sc { width: 25%; }
   .cn { display: flex; gap: 6px; align-items: flex-start; text-align: left; min-height: 44px; width: 100%; }
   .cn b { display: block; font-weight: 600; }
@@ -1385,7 +1383,7 @@
   var CSTATE = { live: "Live", soon: "Coming soon", testing: "In testing" }, CACCESS = { free: "Free", club: "Club" };
   // Every score is shown out of 10. The file keeps each on the scale it was
   // given on, and a course can carry its own: looks.scale 5 is the first
-  // reviews' scale, shown doubled and marked as converted.
+  // reviews' scale, shown doubled. The opened course says so.
   var cScale = function (c, k) { return c[k].scale || D.courses[k].max; };
   var cTen = function (c, k, v, sc) { return v * 10 / (sc || cScale(c, k)); };
   var cMean = function (l) { return sum(l.map(function (v) { return { v: v }; }), "v") / l.length; };
@@ -1447,7 +1445,7 @@
       '<div class="cf"><h3>Play and sales</h3>' + facts.map(function (x) { return "<div><span>" + q(x[0]) + "</span><b>" + esc(x[1]) + "</b></div>"; }).join("") + "</div></div>";
   }
   function cTable(cs, cols, rows) {
-    var x = cst.view !== "scores", g = cs.groups || {}, spread = { arch: cSpread(cs.courses, cArch), looks: cSpread(cs.courses, cLooks) }, scale = {}, all5 = cs.courses.every(cConv), conv = function (c, o) { return o.k === "looks" && cConv(c) && !all5 ? "<small>Converted</small>" : ""; };
+    var x = cst.view !== "scores", g = cs.groups || {}, spread = { arch: cSpread(cs.courses, cArch), looks: cSpread(cs.courses, cLooks) }, scale = {};
     cols.forEach(function (o) { if (o.cell) cs.courses.forEach(function (c) { var v = o.v(c), r = scale[o.cell] = scale[o.cell] || [v, v]; r[0] = Math.min(r[0], v); r[1] = Math.max(r[1], v); }); });
     var head = [{ k: "n", l: "Course" }].concat(cols).map(function (o) {
       var on = cst.sort === o.k;
@@ -1460,14 +1458,13 @@
         cols.map(function (o) {
           var v = o.v(c), t = v == null ? "–" : o.f(v);
           if (o.cell) { var r = scale[o.cell]; return '<td><span class="cell" style="--w:' + (4 + (v - r[0]) / (r[1] - r[0] || 1) * 46).toFixed(0) + '%">' + t + "</span></td>"; }
-          if (x) return '<td class="n"><b>' + t + "</b>" + conv(c, o) + "</td>";
-          var k = o.k === "arch" ? "architecture" : "looks", y = c[k], was = cFirst(c, k);
-          return '<td class="sc"><b>' + t + "</b>" + (was != null ? "<small>was " + ten(was) + "</small>" : "") + conv(c, o) + (y.recheck ? '<small class="due">Re-check due</small>' : "") + cBar(v, 10, spread[o.k], cs[k].aim) + "</td>";
+          if (x) return '<td class="n"><b>' + t + "</b></td>";
+          var k = o.k === "arch" ? "architecture" : "looks";
+          return '<td class="sc"><b>' + t + "</b>" + cBar(v, 10, spread[o.k], cs[k].aim) + "</td>";
         }).join("") + "</tr>" + (open ? '<tr class="' + (c.firstSet ? "g1" : "g2") + '"><td class="co" colspan="3">' + cDetail(c, cs) + "</td></tr>" : "");
     }).join("");
     var key = !x ? '<span><i class="sw" style="background:var(--berry)"></i>' + esc(g.first || "First group") + '</span><span><i class="sw" style="background:var(--ink)"></i>' + esc(g.other || "Other courses") + '</span><span><i class="sw rg"></i>Range of ' + esc(String(g.first || "first group").toLowerCase()) + "</span>" + (cs.architecture.aim && cs.looks.aim ? '<span><i class="sw am"></i>Aim: ' + ten(cs.architecture.aim) + " for architecture and " + ten(cs.looks.aim) + " for looks</span>" : "")
       : cst.view === "play" ? "" : '<span><i class="sw rp"></i>Lower to higher</span>';
-    if (all5 && (!x || cst.view === "looks")) key += "<span>Every looks score is converted from the 5-point scale</span>";
     return '<div class="cwrap' + (x && cols.length > 2 ? " cx" : "") + '" id="cwrap" style="--cols:' + cols.length + '"><table class="ct"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table></div>" + (key ? '<div class="ck">' + key + "</div>" : "");
   }
   function courses() {
