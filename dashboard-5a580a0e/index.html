@@ -257,6 +257,13 @@
   .cf b { font-weight: 600; color: var(--ink); text-align: right; }
 
 
+  .clink button { display: grid; grid-template-columns: 22px 1fr 16px; gap: 14px; align-items: center; width: 100%; text-align: left; padding: 12px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .clink { margin-top: 16px; }
+  .clink b { font-size: 18px; font-weight: 600; } .clink .kf { margin-top: 2px; } .clink .kf b { font-size: inherit; }
+  .clink svg:first-child { width: 22px; height: 22px; color: var(--shot); } .clink svg:last-child { width: 16px; height: 16px; color: var(--sec); }
+  .cback { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; font-weight: 600; color: inherit; } .cback svg { width: 16px; height: 16px; transform: scaleX(-1); }
+  .cwrap:not(.cx) th[aria-sort] button { white-space: nowrap; }
+
   nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--bg); border-top: 1px solid var(--rule); display: flex; padding: 7px 0 calc(env(safe-area-inset-bottom) + 7px); }
   nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--sec); padding: 3px 0; position: relative; }
   nav button[aria-current=page] { color: var(--ink); }
@@ -1184,7 +1191,7 @@
 
   function shotmaker() {
     var sm = D.shotmaker || {}, sv = ok(sm.server) ? sm.server : null, rd = sv && sv.rounds || {}, cs = (rd.byCourse30d || []).filter(function (c) { return c.n; });
-    var h = appCover("shotmaker", ["first", "proceeds", "purchases", "rounds"]);
+    var h = appCover("shotmaker", ["first", "proceeds", "purchases", "rounds"]).replace('<div class="period"', courseLink() + '<div class="period"');
     if (!sv) h += sec("play", "Players", "", none("Players and rounds start here once Shotmaker's own server is connected."), "Players and rounds come from Shotmaker's own server.");
     else {
       var gone = "Not available from Shotmaker's server yet.", pl = sv.players || {}, fn = sv.funnel || { signedIn: pl.total }, dl = allFirst("shotmaker"), p = paying("shotmaker");
@@ -1317,6 +1324,7 @@
   }
 
   // ---- courses: review scores and play figures, course by course -----------
+  var CHEAD = '<div class="ident"><button class="cback" data-go="shotmaker">' + I.chev + "Shotmaker</button><h1>Courses</h1></div>";
   // Everything about the courses, their names included, comes with the figures,
   // so none of it is in this page, which anyone can open without the key.
   var cst = { view: "scores", state: "all", access: "all", group: "all", sort: "n", open: {} };
@@ -1400,7 +1408,7 @@
   }
   function courses() {
     var cs = ok(D.courses) && D.courses.courses ? D.courses : null;
-    if (!cs) return band('<div class="ident"><h1>Courses</h1></div>') + "</div></header><div class=secs>" + sec("cs", "Scores", "", none("The course scores could not be read just now."), "") + "</div>";
+    if (!cs) return band(CHEAD) + "</div></header><div class=secs>" + sec("cs", "Scores", "", none("The course scores could not be read just now."), "") + "</div>";
     var all = cs.courses, at = function (s) { return num(all.filter(function (c) { return c.state === s; }).length); }, g = cs.groups || {}, ab = cs.about || {}, cols = cCols(cs), rows = cRows(cs, cols);
     var mean = function (first, f, w) { var l = all.filter(function (c) { return c.firstSet === first; }).map(function (c) { return { v: f(c) }; }); return l.length ? w(sum(l, "v") / l.length) : "–"; }, one = function (v) { return v.toFixed(1); };
     var pick = function (k, l, o) { return "<label>" + l + '<select data-cpick="' + k + '">' + o.map(function (x) { return '<option value="' + x[0] + '"' + (cst[k] === x[0] ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join("") + "</select></label>"; };
@@ -1410,8 +1418,13 @@
       '<div class="csel">' + pick("state", "State", [["all", "All"], ["live", "Live"], ["soon", "Coming soon"], ["testing", "In testing"]]) + pick("access", "Access", [["all", "All"], ["free", "Free"], ["club", "Club"], ["none", "Not decided"]]) +
       pick("group", "Courses", [["all", "All"], ["first", first], ["other", other], ["due", "Re-check due"]]) + pick("sort", "Sort by", [["n", "Course number"]].concat(cols.map(function (o) { return [o.k, o.l]; }))) + "</div>" +
       (rows.length ? cTable(cs, cols, rows) : none("No course matches these choices."));
-    return band('<div class="ident"><h1>Courses</h1></div>', [["Courses", num(all.length)], ["Live", at("live")], ["Coming soon", at("soon")], ["In testing", at("testing")]].map(function (x) { return "<span>" + x[0] + "<b>" + x[1] + "</b></span>"; }), true) + "</div></header><div class=secs>" +
+    return band(CHEAD, [["Courses", num(all.length)], ["Live", at("live")], ["Coming soon", at("soon")], ["In testing", at("testing")]].map(function (x) { return "<span>" + x[0] + "<b>" + x[1] + "</b></span>"; }), true) + "</div></header><div class=secs>" +
       sec(cst.view === "play" ? "csplay" : "cs", title[cst.view], figs, inner, cst.view === "play" ? ab.play || "Play figures for each course." : ab.scores || "Review scores for each course.") + "</div>";
+  }
+  // The way in, at the top of the Shotmaker page.
+  function courseLink() {
+    var all = ok(D.courses) && D.courses.courses || [], at = function (s) { return num(all.filter(function (c) { return c.state === s; }).length); };
+    return '<div class="clink"><button data-go="courses">' + I.flag + "<span><b>Courses</b>" + (all.length ? '<span class="kf">' + figures([["All", num(all.length)], ["Live", at("live")], ["Coming soon", at("soon")]]) + "</span>" : "") + "</span>" + I.chev + "</button></div>";
   }
   function cTap(el) {
     var g = function (a) { return el.getAttribute("data-" + a); };
@@ -1441,8 +1454,8 @@
   }
   function tabs() {
     var t = waiting("gift") + waiting("shotmaker");
-    $("tabs").innerHTML = [["home", "Home", I.home], ["gift", "Gift Planner", '<img src="' + APPS.gift.icon + '" alt="">'], ["shotmaker", "Shotmaker", '<img src="' + APPS.shotmaker.icon + '" alt="">'], ["courses", "Courses", I.flag], ["actions", "Actions", I.act]].map(function (p) {
-      return '<button data-go="' + p[0] + '"' + (page === p[0] ? ' aria-current="page"' : "") + '><span class="ic">' + p[2] + "</span>" + p[1] + (p[0] === "actions" && t ? '<span class="cnt">' + num(t) + "</span>" : "") + "</button>";
+    $("tabs").innerHTML = [["home", "Home", I.home], ["gift", "Gift Planner", '<img src="' + APPS.gift.icon + '" alt="">'], ["shotmaker", "Shotmaker", '<img src="' + APPS.shotmaker.icon + '" alt="">'], ["actions", "Actions", I.act]].map(function (p) {
+      return '<button data-go="' + p[0] + '"' + ((page === "courses" ? "shotmaker" : page) === p[0] ? ' aria-current="page"' : "") + '><span class="ic">' + p[2] + "</span>" + p[1] + (p[0] === "actions" && t ? '<span class="cnt">' + num(t) + "</span>" : "") + "</button>";
     }).join("");
   }
   function openSheet(id, f) {
