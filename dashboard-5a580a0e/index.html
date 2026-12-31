@@ -881,7 +881,7 @@
     "Club only": ["shot", "People who downloaded on the days shown", "People who joined the Club and bought no course on its own."],
     "Courses only": ["shot", "People who downloaded on the days shown", "People who bought one or more courses and have not joined the Club."],
     "Both": ["shot", "People who downloaded on the days shown", "People who have joined the Club and also bought a course on its own."],
-    "Rounds in 30 days": ["shot", D30, "Finished rounds that players' phones sent to the server. A practice round is never sent."],
+    "Rounds in 30 days": ["shot", D30, "Finished handicap, daily, match and tournament rounds, played signed in to Game Center on an App Store copy. Practice rounds and TestFlight copies are left out."],
     "Average score": ["shot", EVER, "The average number of strokes over or under par in players' finished rounds of eighteen holes that count for a handicap."],
     "Score to handicap": ["shot", EVER, "How many strokes over or under their own handicap players finish on average. A higher number means a harder course for its players."],
     "Times bought": ["shot", EVER, "How many times the course was bought on its own. Club members can play it without buying it, so they are not counted. Test purchases are left out."],
@@ -1394,13 +1394,16 @@
   var ten = function (v) { return (Math.round(v * 10 + 1e-6) / 10).toFixed(1); }, area10 = function (v) { return v % 1 ? ten(v) : num(v); };
   var overPar = function (v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1); };
   // What players have done on a course, from Shotmaker's own server. Null is
-  // "not known", never nought.
+  // "not known", never nought. A course with no row in the server's list has had
+  // no rounds and no sales, which is known.
   function cPlay(id) {
-    var sv = (D.shotmaker || {}).server, rd = ok(sv) && sv.rounds, r = (ok(sv) && sv.courses || []).filter(function (x) { return x.course === id; })[0] || {}, n = null;
+    var sv = (D.shotmaker || {}).server, rd = ok(sv) && sv.rounds, list = ok(sv) && sv.courses, r = (list || []).filter(function (x) { return x.course === id; })[0] || (list ? { bought: 0 } : {}), n = null;
     if (rd && rd.byCourse30d) { n = 0; rd.byCourse30d.forEach(function (x) { if (x.course === id) n = x.n; }); }
     var g = function (v) { return v == null ? null : v; };
-    return { rounds: n, average: g(r.averageToPar), handicap: g(r.averageToHandicap), bought: g(r.bought) };
+    return { rounds: n, average: g(r.averageToPar), handicap: g(r.averageToHandicap), bought: g(r.bought), known: !!list };
   }
+  // Nothing can be bought of a free course or one that is not out.
+  var cBought = function (c) { var n = cPlay(c.id).bought; return n || c.state === "live" && c.access === "club" ? n : null; };
   // The columns of each view: key, heading, value, how it is written.
   function cCols(cs) {
     var A = cs.architecture.areas, L = cs.looks.areas, area = function (k) { return function (t, i) { return { k: k + i, l: t, v: function (c) { return cTen(c, k, c[k].areas[i]); }, f: area10, cell: k }; }; };
@@ -1412,7 +1415,7 @@
       { k: "rounds", l: "Rounds in 30 days", v: function (c) { return c.state === "live" ? cPlay(c.id).rounds : null; }, f: num },
       { k: "average", l: "Average score", v: function (c) { return cPlay(c.id).average; }, f: overPar },
       { k: "handicap", l: "Score to handicap", v: function (c) { return cPlay(c.id).handicap; }, f: overPar },
-      { k: "bought", l: "Times bought", v: function (c) { return cPlay(c.id).bought; }, f: num },
+      { k: "bought", l: "Times bought", v: cBought, f: num },
       { k: "rating", l: "Simulated rating", v: function (c) { return c.rating; }, f: function (v) { return Number(v).toFixed(1); } },
       { k: "slope", l: "Simulated slope", v: function (c) { return c.slope; }, f: num },
       { k: "sim", l: "Simulated score", v: function (c) { return c.simulated && c.simulated.average; }, f: overPar }
@@ -1434,10 +1437,10 @@
   }
   function cSpread(list, f) { var o = list.filter(function (c) { return c.firstSet; }).map(f); return o.length ? [Math.min.apply(0, o), Math.max.apply(0, o)] : null; }
   function cDetail(c, cs) {
-    var a = c.architecture, l = c.looks, p = cPlay(c.id), s = c.simulated, gone = "Not available yet", opt = function (v, f) { return v == null ? gone : f(v); };
+    var a = c.architecture, l = c.looks, p = cPlay(c.id), s = c.simulated, gone = "Not available yet", opt = function (v, f) { return v == null ? gone : f(v); }, live = c.state === "live", avg = function (v) { return v != null ? overPar(v) : !live ? "Not released" : p.known ? "No 18-hole rounds yet" : gone; };
     var areas = function (k) { return cs[k].areas.map(function (t, i) { var v = cTen(c, k, c[k].areas[i]); return '<div class="ca"><span>' + esc(t) + "</span><b>" + area10(v) + "</b>" + cBar(v, 10) + "</div>"; }).join(""); };
-    var facts = [["Access", CACCESS[c.access] || "Not decided"], ["State", CSTATE[c.state] || c.state], ["Rounds in 30 days", c.state === "live" ? opt(p.rounds, num) : "Not released"], ["Average score", opt(p.average, overPar)], ["Score to handicap", opt(p.handicap, overPar)],
-      ["Times bought", c.access === "free" ? "Free" : c.access ? opt(p.bought, num) : "Not on sale"], ["Simulated rating", opt(c.rating, function (v) { return Number(v).toFixed(1); })], ["Simulated slope", opt(c.slope, num)],
+    var facts = [["Access", CACCESS[c.access] || "Not decided"], ["State", CSTATE[c.state] || c.state], ["Rounds in 30 days", live ? opt(p.rounds, num) : "Not released"], ["Average score", avg(p.average)], ["Score to handicap", avg(p.handicap)],
+      ["Times bought", c.access === "free" ? "Free" : !c.access ? "Not on sale" : live || p.bought ? opt(p.bought, num) : "Not released"], ["Simulated rating", opt(c.rating, function (v) { return Number(v).toFixed(1); })], ["Simulated slope", opt(c.slope, num)],
       ["Simulated score", s ? overPar(s.average) : gone], ["Simulated score, weaker player", s ? overPar(s.weak) : gone], ["Simulated score, very good player", s ? overPar(s.good) : gone]];
     var part = function (k, l, more) { var f = cFirst(c, k); return "<div><h3>" + l + " " + ten(cScore(c, k)) + " out of 10</h3>" + (f != null || more ? "<p>" + (f != null ? "First score " + ten(f) + ". " : "") + more + "</p>" : "") + areas(k) + "</div>"; };
     return '<div class="cd">' + part("architecture", "Architecture", a.recheck ? "A re-check is due after a redesign." : "") +
@@ -1464,7 +1467,7 @@
         }).join("") + "</tr>" + (open ? '<tr class="' + (c.firstSet ? "g1" : "g2") + '"><td class="co" colspan="3">' + cDetail(c, cs) + "</td></tr>" : "");
     }).join("");
     var key = !x ? '<span><i class="sw" style="background:var(--berry)"></i>' + esc(g.first || "First group") + '</span><span><i class="sw" style="background:var(--ink)"></i>' + esc(g.other || "Other courses") + '</span><span><i class="sw rg"></i>Range of ' + esc(String(g.first || "first group").toLowerCase()) + "</span>" + (cs.architecture.aim && cs.looks.aim ? '<span><i class="sw am"></i>Aim: ' + ten(cs.architecture.aim) + " for architecture and " + ten(cs.looks.aim) + " for looks</span>" : "")
-      : cst.view === "play" ? "" : '<span><i class="sw rp"></i>Lower to higher</span>';
+      : cst.view === "play" ? "<span>Rounds are finished handicap, daily, match and tournament rounds, played signed in to Game Center on an App Store copy. TestFlight copies are left out." + own(true) + "</span>" : '<span><i class="sw rp"></i>Lower to higher</span>';
     return '<div class="cwrap' + (x && cols.length > 2 ? " cx" : "") + '" id="cwrap" style="--cols:' + cols.length + '"><table class="ct"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table></div>" + (key ? '<div class="ck">' + key + "</div>" : "");
   }
   function courses() {
