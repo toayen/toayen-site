@@ -66,7 +66,7 @@
   .art { position: absolute; right: 0; bottom: 0; width: 148px; height: 148px; overflow: hidden; }
   .art svg { position: absolute; right: 0; bottom: 0; height: 100%; }
   [data-page=home] .band, [data-page=actions] .band { --slab: var(--night); }
-  [data-page=shotmaker] .band { --slab: #F0A23B; color: #0F1317; }
+  [data-page=shotmaker] .band, [data-page=courses] .band { --slab: #F0A23B; color: #0F1317; }
   .ident { display: flex; flex-direction: column; gap: 12px; }
   .ident img { width: 46px; height: 46px; border-radius: 11px; }
   .ident h1, .band h1 { font-size: 28px; line-height: 1.04; font-weight: 600; letter-spacing: -.025em; }
@@ -214,6 +214,67 @@
   .acover .cap { color: var(--sec); font-size: 16px; margin-top: 4px; }
 
   /* ---- navigation ---- */
+  .cvw { display: flex; gap: 22px; margin-top: 16px; border-bottom: 1px solid var(--rule); }
+  .cvw button { padding: 10px 0 11px; font-size: 14px; font-weight: 600; color: var(--sec); border-bottom: 2px solid transparent; margin-bottom: -1px; min-height: 44px; }
+  .cvw button[aria-pressed=true] { color: var(--ink); border-color: var(--berry); }
+  .csel { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-top: 16px; }
+  .csel label { display: block; font-size: 13px; color: var(--sec); min-width: 0; }
+  .csel select { display: block; width: 100%; margin-top: 4px; font: 600 16px var(--font); color: var(--ink); background: var(--ground); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; min-height: 44px; }
+  .cwrap { overflow-x: auto; margin: 16px -20px 0; padding: 0 20px; position: relative; }
+  .ct { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
+  .ct th { font-size: 13px; line-height: 17px; font-weight: 500; color: var(--sec); text-align: right; vertical-align: bottom; padding: 0 0 8px 10px; border-bottom: 1.5px solid var(--ink); }
+  .ct th button { font: inherit; color: inherit; text-align: right; min-height: 44px; padding: 10px 0 0; display: inline-block; }
+  .ct th[aria-sort] button { color: var(--ink); font-weight: 650; }
+  .ct th svg { width: 8px; height: 8px; margin-left: 4px; }
+  .ct td { padding: 10px 0 10px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: right; font-variant-numeric: tabular-nums; }
+  .ct th:first-child, .ct td:first-child { text-align: left; padding-left: 0; }
+  .ct th:first-child button { text-align: left; white-space: nowrap; }
+  .ct th svg { display: inline-block; vertical-align: 1px; }
+  .ct td > b { font-weight: 600; font-size: 17px; }
+  .ct td > small { display: block; font-size: 12px; color: var(--sec); }
+  .ct td > small.due { color: var(--alert); }
+  .ct .sc { width: 25%; }
+  .cn { display: flex; gap: 6px; align-items: flex-start; text-align: left; min-height: 44px; width: 100%; }
+  .cn b { display: block; font-weight: 600; }
+  .cn .of { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 12px; color: var(--sec); }
+  .cn .of .free { color: var(--berry); font-weight: 600; }
+  .cv { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--sec); transition: transform .15s; }
+  .cv svg { width: 16px; height: 16px; }
+  .cn[aria-expanded=true] .cv { transform: rotate(90deg); }
+  .cb { display: block; position: relative; height: 8px; border-radius: 3px; background: var(--track); margin-top: 6px; }
+  .cb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--ink); }
+  .g1 .cb i { background: var(--berry); }
+  .cb em { position: absolute; top: -3px; bottom: -3px; background: var(--soft); border-left: 1px solid var(--pink); border-right: 1px solid var(--pink); }
+  .cb u { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 0 1px var(--bg); }
+  .cwrap.cx { padding-left: 0; }
+  .cx .ct { min-width: calc(180px + var(--cols) * 82px); }
+  .cx .ct th:first-child, .cx .ct td:first-child { position: sticky; left: 0; z-index: 2; background: var(--bg); padding-left: 20px; width: 180px; min-width: 180px; }
+  .cx .ct td { vertical-align: middle; padding: 2px 0 2px 2px; }
+  .cx .ct td.n { padding-right: 0; }
+  .cx .cell { display: grid; place-items: center; height: 44px; border-radius: 4px; font-weight: 600; background: color-mix(in srgb, var(--berry) var(--w), var(--bg)); }
+  .cx .cn { align-items: center; }
+  .ck { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-size: 13px; color: var(--sec); }
+  .ck .rg { background: var(--soft); border: 1px solid var(--pink); }
+  .ck .am { width: 2px; height: 14px; background: var(--ink); border-radius: 0; }
+  .ck .rp { width: 60px; background: linear-gradient(90deg, color-mix(in srgb, var(--berry) 4%, var(--bg)), color-mix(in srgb, var(--berry) 50%, var(--bg))); }
+  .ct td.co { padding: 4px 0 18px; text-align: left; }
+  .cd { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px 28px; }
+  .cd h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .cd p { font-size: 13px; color: var(--sec); margin-bottom: 6px; }
+  .ca { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; font-size: 14px; padding: 4px 0; }
+  .ca b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ca .cb { grid-column: 1 / -1; margin-top: 3px; height: 6px; }
+  .cf div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 7px 0; border-bottom: 1px solid var(--rule); color: var(--sec); }
+  .cf b { font-weight: 600; color: var(--ink); text-align: right; }
+
+
+  .clink button { display: grid; grid-template-columns: 22px 1fr 16px; gap: 14px; align-items: center; width: 100%; text-align: left; padding: 12px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .clink { margin-top: 16px; }
+  .clink b { font-size: 18px; font-weight: 600; } .clink .kf { margin-top: 2px; } .clink .kf b { font-size: inherit; }
+  .clink svg:first-child { width: 22px; height: 22px; color: var(--shot); } .clink svg:last-child { width: 16px; height: 16px; color: var(--sec); }
+  .cback { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; font-weight: 600; color: inherit; } .cback svg { width: 16px; height: 16px; transform: scaleX(-1); }
+  .cwrap:not(.cx) th[aria-sort] button { white-space: nowrap; }
+
   nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--bg); border-top: 1px solid var(--rule); display: flex; padding: 7px 0 calc(env(safe-area-inset-bottom) + 7px); }
   nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--sec); padding: 3px 0; position: relative; }
   nav button[aria-current=page] { color: var(--ink); }
@@ -254,6 +315,8 @@
     nav button { flex: none; padding: 8px 0; }
     .in, .secs { padding: 0 40px; }
     .secs { columns: 2; column-gap: 64px; padding-top: 10px; }
+    [data-page=courses] .secs { columns: auto; }
+    .cwrap { margin-left: -40px; margin-right: -40px; padding: 0 40px; } .cwrap.cx { padding-left: 20px; }
     .period { margin-top: 10px; }
     .mets { grid-auto-columns: 200px; justify-content: start; }
     .mets .v, .m4 .v { font-size: 44px; line-height: 1.12; }
@@ -352,6 +415,7 @@
     chev: svgI('<path d="M9 5l7 7-7 7"/>', 2.2),
     ref: svgI('<path d="M20 11a8 8 0 10-2.3 6.7M20 5v6h-6"/>', 2),
     home: svgI('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>', 2),
+    flag: svgI('<path d="M7 21V4M7 4l11 4-11 4M3 21h9"/>', 2),
     act: svgI('<path d="M4 6.5l1.6 1.6L8.5 5M4 17l1.6 1.6 2.9-3.1M12.5 7H20M12.5 17.500H20"/>', 2),
     up: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1l4.500 8h-9z" fill="currentColor"/></svg>',
     down: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9L.5 1h9z" fill="currentColor"/></svg>'
@@ -790,9 +854,10 @@
   var FROM = {
     apple: "Apple's App Store sales reports", shot: "Shotmaker's own server", gift: "The Gift Planner's own server",
     club: "Messages Apple sends to Shotmaker's server", git: "GitHub", store: "The App Store", bill: "Anthropic's billing",
-    use: "The Gift Planner's own record of its AI requests"
+    use: "The Gift Planner's own record of its AI requests", sim: "The caddie's simulated rounds"
   };
   function origin(src, span) {
+    if (src === "sim") return [["Comes from", FROM.sim]].concat(ok(D.courses) && D.courses.updated ? [["Last changed", londonTime(Date.parse(D.courses.updated), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })]] : []);
     var a = src === "apple", s = sales(), t = londonTime(D.generated_at, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     return [["Comes from", FROM[src]]].concat(span ? [["Covers", span]] : [],
       a ? s ? [["Counted up to", dayLong(s.as_of)], ["Updated", "Once a day, a day or two behind"]] : [] : [["Counted up to", t], ["Updated", "Each time this page refreshes"]]);
@@ -818,6 +883,15 @@
     "Club only": ["shot", "People who downloaded on the days shown", "People who joined the Club and bought no course on its own."],
     "Courses only": ["shot", "People who downloaded on the days shown", "People who bought one or more courses and have not joined the Club."],
     "Both": ["shot", "People who downloaded on the days shown", "People who have joined the Club and also bought a course on its own."],
+    "Rounds in 30 days": ["shot", D30, "Finished rounds that players' phones sent to the server. A practice round is never sent."],
+    "Average score": ["shot", EVER, "The average number of strokes over or under par in players' finished rounds of eighteen holes that count for a handicap."],
+    "Score to handicap": ["shot", EVER, "How many strokes over or under their own handicap players finish on average. A higher number means a harder course for its players."],
+    "Times bought": ["shot", EVER, "How many times the course was bought on its own. Club members can play it without buying it, so they are not counted. Test purchases are left out."],
+    "Simulated rating": ["sim", "", "The score the caddie's very good test player makes on average. A higher number means a harder course. It is a simulation, not real players."],
+    "Simulated slope": ["sim", "", "How much harder the course is for an average test player than for a very good one. 113 is the average of the first seven courses, and a higher number means a bigger gap."],
+    "Simulated score": ["sim", "", "Strokes over par a round for the caddie's average test player, in the course's own wind. It is a simulation, not real players."],
+    "Simulated score, weaker player": ["sim", "", "Strokes over par a round for the caddie's weaker test player, in the course's own wind."],
+    "Simulated score, very good player": ["sim", "", "Strokes over or under par a round for the caddie's very good test player, in the course's own wind."],
     "Handicap": ["shot", EVER, "Finished rounds that count towards a player's handicap."],
     "Daily challenge": ["shot", EVER, "Attempts at the hole of the day that counted for the board. Practice at the hole is not counted."],
     "Match": ["shot", EVER, "Finished rounds played in an online match, one for each player."],
@@ -1009,6 +1083,7 @@
     home: ["nso2 brd0 sbr1 pnr3 pnd1 brr2", "sor0 nkd3 pnr2 brr0 srd2 skr3"],
     gift: ["prd1 nbr2 sbr0 nkr3 skr1 bpr2", "krd0 spr3 prd2 bsr1 knr0 srd3"],
     shotmaker: ["bpr3 srd0 nkr1 skr2 brr0 knr3", "nkr0 bpd2 sbr3 prd1 nkd2 bsr1"],
+    courses: ["pkr2 bnd1 srr0 nbr3 kpd0 bsr1", "srd3 nkr1 bpr2 kbd0 prr3 snr2"],
     actions: ["sbr1 nkd2 pnr0 brr3 srd1 nkr2", "brr3 snr1 bkd0 spr2 brr0 pnd3"]
   };
   function art(p) {
@@ -1024,9 +1099,9 @@
     });
     return '<div class="art" aria-hidden="true"><svg viewBox="0 0 600 200">' + s + "</svg></div>";
   }
-  function band(title, facts) {
+  function band(title, facts, plain) {
     var s = sales();
-    facts = ["<span>" + (s ? (salesFrom() ? "Sales<b>" + salesFrom() + dayShort(s.as_of) : "Sales to<b>" + dayLong(s.as_of)) + "</b>" : "Updated<b>" + new Date(D.generated_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + "</b>") + "</span>"].concat(facts || []);
+    facts = plain ? facts : ["<span>" + (s ? (salesFrom() ? "Sales<b>" + salesFrom() + dayShort(s.as_of) : "Sales to<b>" + dayLong(s.as_of)) + "</b>" : "Updated<b>" + new Date(D.generated_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + "</b>") + "</span>"].concat(facts || []);
     return '<header class="cover"><div class="band"><div class="in">' + title + "</div>" + art(page) + '</div><div class="in"><div class="meta"><div class="facts">' + facts.join("") + '</div><button class="ref" id="refresh" aria-label="Refresh">' + I.ref + "</button></div>";
   }
   var scrub = { days: [] };
@@ -1169,7 +1244,7 @@
 
   function shotmaker() {
     var sm = D.shotmaker || {}, sv = ok(sm.server) ? sm.server : null, rd = sv && sv.rounds || {}, cs = (rd.byCourse30d || []).filter(function (c) { return c.n; });
-    var h = appCover("shotmaker", ["first", "proceeds", "purchases", "rounds"]);
+    var h = appCover("shotmaker", ["first", "proceeds", "purchases", "rounds"]).replace('<div class="period"', courseLink() + '<div class="period"');
     if (!sv) h += sec("play", "Players", "", none("Players and rounds start here once Shotmaker's own server is connected."), "Players and rounds come from Shotmaker's own server.");
     else {
       var gone = "Not available from Shotmaker's server yet.", pl = sv.players || {}, fn = sv.funnel || { signedIn: pl.total }, dl = allFirst("shotmaker"), p = paying("shotmaker");
@@ -1302,8 +1377,139 @@
       (rows.length > n ? '<button class="more" data-all="1">Show all ' + num(rows.length) + "</button>" : "");
   }
 
+  // ---- courses: review scores and play figures, course by course -----------
+  var CHEAD = '<div class="ident"><button class="cback" data-go="shotmaker">' + I.chev + "Shotmaker</button><h1>Courses</h1></div>";
+  // Everything about the courses, their names included, comes with the figures,
+  // so none of it is in this page, which anyone can open without the key.
+  var cst = { view: "scores", state: "all", access: "all", group: "all", sort: "n", open: {} };
+  var CSTATE = { live: "Live", soon: "Coming soon", testing: "In testing" }, CACCESS = { free: "Free", club: "Club" };
+  // Every score is shown out of 10. The file keeps each on the scale it was
+  // given on, and a course can carry its own: looks.scale 5 is the first
+  // reviews' scale, shown doubled and marked as converted.
+  var cScale = function (c, k) { return c[k].scale || D.courses[k].max; };
+  var cTen = function (c, k, v, sc) { return v * 10 / (sc || cScale(c, k)); };
+  var cMean = function (l) { return sum(l.map(function (v) { return { v: v }; }), "v") / l.length; };
+  var cScore = function (c, k) { return cTen(c, k, c[k].score != null ? c[k].score : cMean(c[k].areas)); };
+  var cFirst = function (c, k) { var x = c[k]; return x.first == null ? null : cTen(c, k, k === "architecture" ? x.first / x.areas.length : x.first, x.firstScale); };
+  var cArch = function (c) { return cScore(c, "architecture"); }, cLooks = function (c) { return cScore(c, "looks"); };
+  var cConv = function (c) { return cScale(c, "looks") !== 10; };
+  var ten = function (v) { return (Math.round(v * 10 + 1e-6) / 10).toFixed(1); }, area10 = function (v) { return v % 1 ? ten(v) : num(v); };
+  var overPar = function (v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1); };
+  // What players have done on a course, from Shotmaker's own server. Null is
+  // "not known", never nought.
+  function cPlay(id) {
+    var sv = (D.shotmaker || {}).server, rd = ok(sv) && sv.rounds, r = (ok(sv) && sv.courses || []).filter(function (x) { return x.course === id; })[0] || {}, n = null;
+    if (rd && rd.byCourse30d) { n = 0; rd.byCourse30d.forEach(function (x) { if (x.course === id) n = x.n; }); }
+    var g = function (v) { return v == null ? null : v; };
+    return { rounds: n, average: g(r.averageToPar), handicap: g(r.averageToHandicap), bought: g(r.bought) };
+  }
+  // The columns of each view: key, heading, value, how it is written.
+  function cCols(cs) {
+    var A = cs.architecture.areas, L = cs.looks.areas, area = function (k) { return function (t, i) { return { k: k + i, l: t, v: function (c) { return cTen(c, k, c[k].areas[i]); }, f: area10, cell: k }; }; };
+    var total = { k: "arch", l: "Architecture", v: cArch, f: ten }, looks = { k: "looks", l: "Looks", v: cLooks, f: ten };
+    if (cst.view === "architecture") return [{ k: "arch", l: "Average", v: cArch, f: ten }].concat(A.map(area("architecture")));
+    if (cst.view === "looks") return [{ k: "looks", l: "Average", v: cLooks, f: ten }].concat(L.map(area("looks")));
+    if (cst.view === "scores") return [total, looks];
+    return [
+      { k: "rounds", l: "Rounds in 30 days", v: function (c) { return c.state === "live" ? cPlay(c.id).rounds : null; }, f: num },
+      { k: "average", l: "Average score", v: function (c) { return cPlay(c.id).average; }, f: overPar },
+      { k: "handicap", l: "Score to handicap", v: function (c) { return cPlay(c.id).handicap; }, f: overPar },
+      { k: "bought", l: "Times bought", v: function (c) { return cPlay(c.id).bought; }, f: num },
+      { k: "rating", l: "Simulated rating", v: function (c) { return c.rating; }, f: function (v) { return Number(v).toFixed(1); } },
+      { k: "slope", l: "Simulated slope", v: function (c) { return c.slope; }, f: num },
+      { k: "sim", l: "Simulated score", v: function (c) { return c.simulated && c.simulated.average; }, f: overPar }
+    ].filter(function (x) { return x.k === "rounds" || cs.courses.some(function (c) { return x.v(c) != null; }); });
+  }
+  function cRows(cs, cols) {
+    var by = cols.filter(function (x) { return x.k === cst.sort; })[0];
+    return cs.courses.filter(function (c) {
+      return (cst.state === "all" || c.state === cst.state) && (cst.access === "all" || (c.access || "none") === cst.access) &&
+        (cst.group === "all" || (cst.group === "due" ? c.architecture.recheck || c.looks.recheck : c.firstSet === (cst.group === "first")));
+    }).sort(function (x, y) {
+      if (!by) return x.n - y.n;
+      var a = by.v(x), b = by.v(y);
+      return (b == null ? -1e9 : b) - (a == null ? -1e9 : a) || x.n - y.n;
+    });
+  }
+  function cBar(v, max, r, aim) {
+    return '<span class="cb">' + (r ? '<em style="left:' + (r[0] / max * 100).toFixed(1) + "%;width:" + ((r[1] - r[0]) / max * 100).toFixed(1) + '%"></em>' : "") + '<i style="width:' + (v / max * 100).toFixed(1) + '%"></i>' + (aim ? '<u style="left:' + (aim / max * 100).toFixed(1) + '%"></u>' : "") + "</span>";
+  }
+  function cSpread(list, f) { var o = list.filter(function (c) { return c.firstSet; }).map(f); return o.length ? [Math.min.apply(0, o), Math.max.apply(0, o)] : null; }
+  function cDetail(c, cs) {
+    var a = c.architecture, l = c.looks, p = cPlay(c.id), s = c.simulated, gone = "Not available yet", opt = function (v, f) { return v == null ? gone : f(v); };
+    var areas = function (k) { return cs[k].areas.map(function (t, i) { var v = cTen(c, k, c[k].areas[i]); return '<div class="ca"><span>' + esc(t) + "</span><b>" + area10(v) + "</b>" + cBar(v, 10) + "</div>"; }).join(""); };
+    var facts = [["Access", CACCESS[c.access] || "Not decided"], ["State", CSTATE[c.state] || c.state], ["Rounds in 30 days", c.state === "live" ? opt(p.rounds, num) : "Not released"], ["Average score", opt(p.average, overPar)], ["Score to handicap", opt(p.handicap, overPar)],
+      ["Times bought", c.access === "free" ? "Free" : c.access ? opt(p.bought, num) : "Not on sale"], ["Simulated rating", opt(c.rating, function (v) { return Number(v).toFixed(1); })], ["Simulated slope", opt(c.slope, num)],
+      ["Simulated score", s ? overPar(s.average) : gone], ["Simulated score, weaker player", s ? overPar(s.weak) : gone], ["Simulated score, very good player", s ? overPar(s.good) : gone]];
+    var part = function (k, l, more) { var f = cFirst(c, k); return "<div><h3>" + l + " " + ten(cScore(c, k)) + " out of 10</h3>" + (f != null || more ? "<p>" + (f != null ? "First score " + ten(f) + ". " : "") + more + "</p>" : "") + areas(k) + "</div>"; };
+    return '<div class="cd">' + part("architecture", "Architecture", a.recheck ? "A re-check is due after a redesign." : "") +
+      part("looks", "Looks", [cConv(c) ? "Converted from the 5-point scale." : "", l.score != null && Math.abs(l.score - cMean(l.areas)) > .006 ? "The areas below are from the first score, because the re-check gave only a total." : "", l.recheck ? "A re-check is due." : ""].filter(Boolean).join(" ")) +
+      '<div class="cf"><h3>Play and sales</h3>' + facts.map(function (x) { return "<div><span>" + q(x[0]) + "</span><b>" + esc(x[1]) + "</b></div>"; }).join("") + "</div></div>";
+  }
+  function cTable(cs, cols, rows) {
+    var x = cst.view !== "scores", g = cs.groups || {}, spread = { arch: cSpread(cs.courses, cArch), looks: cSpread(cs.courses, cLooks) }, scale = {}, all5 = cs.courses.every(cConv), conv = function (c, o) { return o.k === "looks" && cConv(c) && !all5 ? "<small>Converted</small>" : ""; };
+    cols.forEach(function (o) { if (o.cell) cs.courses.forEach(function (c) { var v = o.v(c), r = scale[o.cell] = scale[o.cell] || [v, v]; r[0] = Math.min(r[0], v); r[1] = Math.max(r[1], v); }); });
+    var head = [{ k: "n", l: "Course" }].concat(cols).map(function (o) {
+      var on = cst.sort === o.k;
+      return '<th scope="col"' + (on ? ' aria-sort="' + (o.k === "n" ? "ascending" : "descending") + '"' : "") + '><button data-csort="' + o.k + '">' + esc(o.l) + (on ? o.k === "n" ? I.up : I.down : "") + "</button></th>";
+    }).join("");
+    var body = rows.map(function (c) {
+      var open = !x && !!cst.open[c.n], tag = '<span class="of">' + (CACCESS[c.access] ? '<span class="' + (c.access === "free" ? "free" : "") + '">' + CACCESS[c.access] + "</span>" : "") + "<span>" + esc(CSTATE[c.state] || c.state) + "</span></span>";
+      var name = "<span><b>" + num(c.n) + " " + esc(c.name) + "</b>" + tag + "</span>";
+      return '<tr class="' + (c.firstSet ? "g1" : "g2") + '"><td>' + (x ? '<div class="cn">' + name + "</div>" : '<button class="cn" data-copen="' + num(c.n) + '" aria-expanded="' + open + '"><span class="cv">' + I.chev + "</span>" + name + "</button>") + "</td>" +
+        cols.map(function (o) {
+          var v = o.v(c), t = v == null ? "–" : o.f(v);
+          if (o.cell) { var r = scale[o.cell]; return '<td><span class="cell" style="--w:' + (4 + (v - r[0]) / (r[1] - r[0] || 1) * 46).toFixed(0) + '%">' + t + "</span></td>"; }
+          if (x) return '<td class="n"><b>' + t + "</b>" + conv(c, o) + "</td>";
+          var k = o.k === "arch" ? "architecture" : "looks", y = c[k], was = cFirst(c, k);
+          return '<td class="sc"><b>' + t + "</b>" + (was != null ? "<small>was " + ten(was) + "</small>" : "") + conv(c, o) + (y.recheck ? '<small class="due">Re-check due</small>' : "") + cBar(v, 10, spread[o.k], cs[k].aim) + "</td>";
+        }).join("") + "</tr>" + (open ? '<tr class="' + (c.firstSet ? "g1" : "g2") + '"><td class="co" colspan="3">' + cDetail(c, cs) + "</td></tr>" : "");
+    }).join("");
+    var key = !x ? '<span><i class="sw" style="background:var(--berry)"></i>' + esc(g.first || "First group") + '</span><span><i class="sw" style="background:var(--ink)"></i>' + esc(g.other || "Other courses") + '</span><span><i class="sw rg"></i>Range of ' + esc(String(g.first || "first group").toLowerCase()) + "</span>" + (cs.architecture.aim && cs.looks.aim ? '<span><i class="sw am"></i>Aim: ' + ten(cs.architecture.aim) + " for architecture and " + ten(cs.looks.aim) + " for looks</span>" : "")
+      : cst.view === "play" ? "" : '<span><i class="sw rp"></i>Lower to higher</span>';
+    if (all5 && (!x || cst.view === "looks")) key += "<span>Every looks score is converted from the 5-point scale</span>";
+    return '<div class="cwrap' + (x && cols.length > 2 ? " cx" : "") + '" id="cwrap" style="--cols:' + cols.length + '"><table class="ct"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table></div>" + (key ? '<div class="ck">' + key + "</div>" : "");
+  }
+  function courses() {
+    var cs = ok(D.courses) && D.courses.courses ? D.courses : null;
+    if (!cs) return band(CHEAD) + "</div></header><div class=secs>" + sec("cs", "Scores", "", none("The course scores could not be read just now."), "") + "</div>";
+    var all = cs.courses, at = function (s) { return num(all.filter(function (c) { return c.state === s; }).length); }, g = cs.groups || {}, ab = cs.about || {}, cols = cCols(cs), rows = cRows(cs, cols);
+    var mean = function (first, f, w) { var l = all.filter(function (c) { return c.firstSet === first; }).map(function (c) { return { v: f(c) }; }); return l.length ? w(sum(l, "v") / l.length) : "–"; };
+    var pick = function (k, l, o) { return "<label>" + l + '<select data-cpick="' + k + '">' + o.map(function (x) { return '<option value="' + x[0] + '"' + (cst[k] === x[0] ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join("") + "</select></label>"; };
+    var title = { scores: "Scores", architecture: "Architecture", looks: "Looks", play: "Play" }, first = g.first || "First group", other = g.other || "Other courses";
+    var figs = { scores: cs.updated ? [["Last changed", londonTime(Date.parse(cs.updated), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })]] : [], architecture: [[first, mean(true, cArch, ten)], [other, mean(false, cArch, ten)]], looks: [[first, mean(true, cLooks, ten)], [other, mean(false, cLooks, ten)]], play: [["Rounds in 30 days", num(sum(all.map(function (c) { return { v: cPlay(c.id).rounds }; }), "v"))]].concat(all.some(function (c) { return cPlay(c.id).bought != null; }) ? [["Courses bought", num(sum(all.map(function (c) { return { v: cPlay(c.id).bought }; }), "v"))]] : []) }[cst.view];
+    var inner = '<div class="cvw" role="group" aria-label="Show">' + Object.keys(title).map(function (v) { return '<button data-cview="' + v + '" aria-pressed="' + (cst.view === v) + '">' + title[v] + "</button>"; }).join("") + "</div>" +
+      '<div class="csel">' + pick("state", "State", [["all", "All"], ["live", "Live"], ["soon", "Coming soon"], ["testing", "In testing"]]) + pick("access", "Access", [["all", "All"], ["free", "Free"], ["club", "Club"], ["none", "Not decided"]]) +
+      pick("group", "Courses", [["all", "All"], ["first", first], ["other", other], ["due", "Re-check due"]]) + pick("sort", "Sort by", [["n", "Course number"]].concat(cols.map(function (o) { return [o.k, o.l]; }))) + "</div>" +
+      (rows.length ? cTable(cs, cols, rows) : none("No course matches these choices."));
+    return band(CHEAD, [["Courses", num(all.length)], ["Live", at("live")], ["Coming soon", at("soon")], ["In testing", at("testing")]].map(function (x) { return "<span>" + x[0] + "<b>" + x[1] + "</b></span>"; }), true) + "</div></header><div class=secs>" +
+      sec(cst.view === "play" ? "csplay" : "cs", title[cst.view], figs, inner, cst.view === "play" ? ab.play || "Play figures for each course." : ab.scores || "Review scores for each course.") + "</div>";
+  }
+  // The way in, at the top of the Shotmaker page.
+  function courseLink() {
+    var all = ok(D.courses) && D.courses.courses || [], at = function (s) { return num(all.filter(function (c) { return c.state === s; }).length); };
+    return '<div class="clink"><button data-go="courses">' + I.flag + "<span><b>Courses</b>" + (all.length ? '<span class="kf">' + figures([["All", num(all.length)], ["Live", at("live")], ["Coming soon", at("soon")]]) + "</span>" : "") + "</span>" + I.chev + "</button></div>";
+  }
+  function cTap(el) {
+    var g = function (a) { return el.getAttribute("data-" + a); };
+    if (g("copen")) cst.open[g("copen")] = !cst.open[g("copen")];
+    else if (g("csort")) cst.sort = g("csort");
+    else if (g("cview")) { cst.view = g("cview"); if (cst.sort !== "n" && !cCols(D.courses).some(function (o) { return o.k === cst.sort; })) cst.sort = "n"; }
+    else return false;
+    return cDraw(), true;
+  }
+  document.addEventListener("change", function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute("data-cpick"); if (!k) return;
+    cst[k] = e.target.value; cDraw(); var t = document.querySelector('[data-cpick="' + k + '"]'); if (t) t.focus({ preventScroll: true });
+  });
+  // Drawn again where it stood, its table's sideways scroll and all.
+  function cDraw() {
+    var w = $("cwrap"), x = w ? w.scrollLeft : 0, y = window.scrollY;
+    render(); w = $("cwrap"); if (w) w.scrollLeft = x; window.scrollTo(0, y);
+  }
+
   // ---- shell ---------------------------------------------------------------
-  var PAGES = { home: home, gift: gift, shotmaker: shotmaker, actions: actions };
+  var PAGES = { home: home, gift: gift, shotmaker: shotmaker, courses: courses, actions: actions };
   function render(top) {
     charts = []; sheets = {}; document.body.setAttribute("data-page", page);
     $("app").innerHTML = PAGES[page]();
@@ -1313,7 +1519,7 @@
   function tabs() {
     var t = waiting("gift") + waiting("shotmaker");
     $("tabs").innerHTML = [["home", "Home", I.home], ["gift", "Gift Planner", '<img src="' + APPS.gift.icon + '" alt="">'], ["shotmaker", "Shotmaker", '<img src="' + APPS.shotmaker.icon + '" alt="">'], ["actions", "Actions", I.act]].map(function (p) {
-      return '<button data-go="' + p[0] + '"' + (page === p[0] ? ' aria-current="page"' : "") + '><span class="ic">' + p[2] + "</span>" + p[1] + (p[0] === "actions" && t ? '<span class="cnt">' + num(t) + "</span>" : "") + "</button>";
+      return '<button data-go="' + p[0] + '"' + ((page === "courses" ? "shotmaker" : page) === p[0] ? ' aria-current="page"' : "") + '><span class="ic">' + p[2] + "</span>" + p[1] + (p[0] === "actions" && t ? '<span class="cnt">' + num(t) + "</span>" : "") + "</button>";
     }).join("");
   }
   function openSheet(id, f) {
@@ -1353,6 +1559,7 @@
     var el = e.target.closest("button"); if (!el) return;
     var g = function (a) { return el.getAttribute("data-" + a); };
     if (el.id === "refresh") return load(true);
+    if (page === "courses" && cTap(el)) return;
     if (g("fig")) return openSheet("", { name: g("name"), is: FIGS[g("fig")] });
     if (g("sheet")) return openSheet(g("sheet"));
     if (g("with")) { filt = g("with"); showAll = false; }
